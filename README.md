@@ -192,3 +192,31 @@ Observations:
   * 1–2 epochs instead of 10, and 4-bit QLoRA for Mistral;
   * a test period that includes the COVID crash;
   * survivorship bias in the FNSPID prices.
+
+## Results — V0 vs V1 vs V2 Comparison (Dec 2026)
+
+Evaluated identically across all 42 monthly test rebalances (`2017-01` → `2020-06`). All V0 and V2 `/best/` checkpoints are saved locally and in `outputs/checkpoints/`.
+
+| Stage | Method | LO ann. % | LO Sharpe | LS ann. % | LS Sharpe | Pre-2020 LS Sharpe | Net 15 bps LS Sharpe | RMSE | Rank IC | IC t-stat |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Baseline | Universe Equally-Weighted | 1.79 | 0.20 | | | | | | | |
+| Baseline | Sentiment_FinBert | 3.47 | 0.27 | −2.70 | −0.05 | 0.68 | −0.22 | 12.06 | 0.01 | 0.62 |
+| Baseline | Sentiment_FinVader | 1.03 | 0.16 | −4.42 | −0.23 | 0.67 | −0.44 | 12.05 | −0.00 | −0.11 |
+| **V0_Base** | **V0_Mistral_ZeroShot** | **10.06** | **0.51** | **13.21** | **1.21** | **1.19** | **0.94** | 12.10 | 0.01 | 1.52 |
+| V0_Base | V0_Mistral_Probe | 1.18 | 0.18 | −0.88 | −0.01 | −0.54 | −0.25 | 12.06 | −0.01 | −0.60 |
+| V1_Paper | DeBERTa_Aggregated | −4.59 | −0.07 | −9.51 | −1.10 | −1.02 | −1.43 | 12.06 | −0.00 | −0.04 |
+| V1_Paper | DeBERTa_Bottleneck | 4.52 | 0.31 | −5.58 | −0.55 | −0.17 | −0.86 | 12.06 | −0.02 | −1.70 |
+| V1_Paper | Mistral_Aggregated | 1.64 | 0.18 | 6.40 | 0.51 | 0.31 | 0.32 | 12.19 | 0.02 | 1.67 |
+| V1_Paper | Mistral_Bottleneck | 1.60 | 0.19 | 2.63 | 0.30 | 0.03 | 0.01 | 12.13 | 0.00 | 0.39 |
+| **V2_Improved** | **V2_Deberta_Aggregated** | −0.93 | 0.08 | −3.92 | −0.29 | −0.13 | −0.55 | **12.05** | **0.02** | **1.72** |
+| V2_Improved | V2_Mistral_Aggregated *(step 500)* | 4.38 | 0.30 | 1.48 | 0.22 | −0.14 | −0.15 | 12.07 | 0.00 | 0.35 |
+
+Key findings:
+
+* **`V2_Deberta_Aggregated` strongly beat `V1_Deberta_Aggregated` across every metric:** LS Sharpe jumped from `−1.10` to `−0.29` (pre-2020: `−1.02` → `−0.13`), LO return improved from `−4.59%` to `−0.93%`, and Rank IC jumped from `0.00 (t = −0.04)` to **`+0.02 (t = +1.72)`** — the highest IC t-stat of all 10 models.
+* **`V0_Mistral_ZeroShot` (no fine-tuning at all, `logit("Up") - logit("Down")`) achieved the strongest portfolio results overall:** `+10.06%` LO, `+13.21%` LS (`1.21` Sharpe), **`1.19` pre-2020 LS Sharpe** (robust outside COVID), and **`0.94` net-of-cost Sharpe** after 15 bps turnover fees. On short headline-only data, fine-tuning erased part of Mistral-7B's pretrained financial reasoning compared to zero-shot prompting.
+* **`V2_Mistral_Aggregated` stopped early at step 500** (saved `/best` checkpoint preserved in `outputs/checkpoints/v2_mistral_aggregated/best/`); its LO return improved vs V1 (`1.64%` → `4.38%`) and RMSE dropped (`12.19` → `12.07`), though LS lagged V1 because it only completed 500 of 2,812 steps.
+* **Side-by-side plots:** see `outputs/results/fig6_v0_v1_v2_comparison.png`.
+* **Saved checkpoints:** `outputs/checkpoints/{v0_mistral_probe,v2_deberta_aggregated,v2_mistral_aggregated}/best/` (all `< 41 MB` each).
+* **Tag `v1-reproduction`** preserves the exact faithful EMNLP 2024 reproduction commit on GitHub.
+

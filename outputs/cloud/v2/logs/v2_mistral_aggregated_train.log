@@ -1,0 +1,22 @@
+train=60,000  val=6,000  device=cuda  target=zscore  loss=mse_ic  select=val_rank_ic
+tokens/instance: mean=77.4 max=512  truncated=0.11%
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:09<00:09,  9.94s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  6.59s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  7.09s/it]
+/opt/conda/lib/python3.11/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/opt/conda/lib/python3.11/site-packages/peft/utils/other.py:215: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v1.2. Use `activation_checkpointing_kwargs` instead.
+  warnings.warn(
+trainable params: 10,485,760 || all params: 7,121,145,856 || trainable%: 0.1472
+optimizer steps: 2,812 (grad_accum=2, effective batch=32, sched=cosine, head_warmup=80)
+Stage A: head warmup for 80 steps (LoRA frozen)
+step 50/2812  train_loss=1.6357  lr=1.00e-05  89s
+Stage B: unfroze LoRA at step 80
+step 100/2812  train_loss=1.3642  lr=2.00e-05  244s
+step 150/2812  train_loss=1.3262  lr=2.00e-05  521s
+step 200/2812  train_loss=1.2481  lr=1.99e-05  803s
+step 250/2812  train_loss=1.2341  lr=1.98e-05  1084s
+step 300/2812  train_loss=1.2097  lr=1.97e-05  1359s
+step 350/2812  train_loss=1.1882  lr=1.96e-05  1628s
+step 400/2812  train_loss=1.1323  lr=1.94e-05  1892s
+step 450/2812  train_loss=1.1447  lr=1.92e-05  2150s
+step 500/2812  train_loss=1.0799  lr=1.89e-05  2420s
+  eval step 500: val_rmse=1.0656  val_rank_ic=0.0016

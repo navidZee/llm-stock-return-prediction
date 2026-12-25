@@ -1,0 +1,41 @@
+train=50,000  val=6,000  device=cuda  target=zscore  loss=mse_ic  select=val_rank_ic
+tokens/instance: mean=77.4 max=512  truncated=0.11%
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:10<00:10, 10.08s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  6.68s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  7.19s/it]
+frozen backbone; trainable head params: 4,097
+optimizer steps: 1,563 (grad_accum=1, effective batch=32, sched=linear, head_warmup=0)
+step 50/1563  train_loss=1.5351  lr=1.00e-03  60s
+step 100/1563  train_loss=1.5096  lr=9.67e-04  115s
+step 150/1563  train_loss=1.6178  lr=9.34e-04  171s
+step 200/1563  train_loss=1.3469  lr=9.01e-04  234s
+step 250/1563  train_loss=1.5467  lr=8.68e-04  291s
+step 300/1563  train_loss=1.4375  lr=8.35e-04  352s
+step 350/1563  train_loss=1.5282  lr=8.02e-04  410s
+step 400/1563  train_loss=1.3430  lr=7.69e-04  469s
+step 450/1563  train_loss=1.4911  lr=7.36e-04  527s
+step 500/1563  train_loss=1.4617  lr=7.03e-04  589s
+  eval step 500: val_rmse=1.3287  val_rank_ic=-0.0053
+step 550/1563  train_loss=1.4231  lr=6.70e-04  717s
+step 600/1563  train_loss=1.4440  lr=6.36e-04  775s
+step 650/1563  train_loss=1.3245  lr=6.03e-04  834s
+step 700/1563  train_loss=1.1929  lr=5.70e-04  893s
+step 750/1563  train_loss=1.3334  lr=5.37e-04  953s
+step 800/1563  train_loss=1.2488  lr=5.04e-04  1015s
+step 850/1563  train_loss=1.3378  lr=4.71e-04  1072s
+step 900/1563  train_loss=1.2489  lr=4.38e-04  1134s
+step 950/1563  train_loss=1.1919  lr=4.05e-04  1195s
+step 1000/1563  train_loss=1.2386  lr=3.72e-04  1260s
+  eval step 1000: val_rmse=1.3200  val_rank_ic=-0.0236
+step 1050/1563  train_loss=1.1768  lr=3.39e-04  1391s
+step 1100/1563  train_loss=1.2176  lr=3.06e-04  1450s
+step 1150/1563  train_loss=1.1553  lr=2.73e-04  1508s
+step 1200/1563  train_loss=1.1585  lr=2.40e-04  1572s
+step 1250/1563  train_loss=1.0867  lr=2.07e-04  1631s
+step 1300/1563  train_loss=1.1417  lr=1.74e-04  1693s
+step 1350/1563  train_loss=1.1156  lr=1.41e-04  1756s
+step 1400/1563  train_loss=1.1178  lr=1.08e-04  1813s
+step 1450/1563  train_loss=1.0641  lr=7.47e-05  1872s
+step 1500/1563  train_loss=1.0955  lr=4.16e-05  1929s
+  eval step 1500: val_rmse=1.0936  val_rank_ic=-0.0416
+step 1550/1563  train_loss=1.0354  lr=8.59e-06  2060s
+  eval step 1563: val_rmse=1.0744  val_rank_ic=-0.0390
+Best val Rank IC -0.0053; checkpoints in outputs/v0_mistral_probe

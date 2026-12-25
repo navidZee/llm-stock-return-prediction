@@ -4,5 +4,9 @@
   "mistral_aggregated",
   "mistral_bottleneck",
   "sentiment_finbert",
-  "sentiment_finvader"
+  "sentiment_finvader",
+  "v0_mistral_probe",
+  "v0_mistral_zeroshot",
+  "v2_deberta_aggregated",
+  "v2_mistral_aggregated"
 ]

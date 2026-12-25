@@ -1,0 +1,7 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:12<00:12, 12.82s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:18<00:00,  8.49s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:18<00:00,  9.14s/it]
+/opt/conda/lib/python3.11/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+  predict test: batch 0/480
+  predict test: batch 200/480
+  predict test: batch 400/480
+Wrote outputs/predictions/v2_mistral_aggregated_test.parquet (15,358 rows, RMSE=12.0727)

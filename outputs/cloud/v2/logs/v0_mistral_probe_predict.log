@@ -1,0 +1,4 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:09<00:09,  9.91s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  6.64s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  7.13s/it]
+  predict test: batch 0/240
+  predict test: batch 200/240
+Wrote outputs/predictions/v0_mistral_probe_test.parquet (15,358 rows, RMSE=12.0585)

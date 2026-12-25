@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>newsret — Project Architecture, Pipeline &amp; Experimental Overview (EN + FA)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 11mm 11mm 12mm 11mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 9pt;
+    line-height: 1.42;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+  .fa {
+    direction: rtl;
+    text-align: right;
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    color: #0f3d5e;
+    font-size: 8.6pt;
+    line-height: 1.6;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.1pt;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    margin: 0 0 4px 0;
+    font-size: 14.5pt;
+    letter-spacing: -0.2px;
+  }
+  header .sub {
+    font-size: 8.8pt;
+    opacity: 0.92;
+  }
+  header code {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+  }
+  header .fa-sub {
+    direction: rtl;
+    text-align: right;
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    font-size: 8.9pt;
+    color: #bfdbfe;
+    margin-top: 5px;
+  }
+  h2 {
+    font-size: 11.2pt;
+    color: #0f172a;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 3px;
+    margin: 12px 0 7px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  h2 .fa-h {
+    direction: rtl;
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    font-size: 9.8pt;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .card {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    break-inside: avoid;
+  }
+  .callout {
+    border: 1.5px solid #2563eb;
+    border-left: 5px solid #2563eb;
+    background: #eff6ff;
+    border-radius: 6px;
+    padding: 8px 11px;
+    margin: 8px 0;
+    break-inside: avoid;
+  }
+  .callout-green {
+    border-color: #16a34a;
+    border-left-color: #16a34a;
+    background: #f0fdf4;
+  }
+  .callout-amber {
+    border-color: #d97706;
+    border-left-color: #d97706;
+    background: #fffbeb;
+  }
+  .callout-title {
+    font-weight: 700;
+    font-size: 9.2pt;
+    color: #1e3a8a;
+    margin-bottom: 3px;
+  }
+  .callout-green .callout-title { color: #166534; }
+  .callout-amber .callout-title { color: #92400e; }
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 8px 0;
+    break-inside: avoid;
+  }
+  .flow-step {
+    flex: 1;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-radius: 5px;
+    padding: 6px 5px;
+    text-align: center;
+    font-size: 7.6pt;
+  }
+  .flow-step strong {
+    display: block;
+    color: #1e3a8a;
+    font-size: 8pt;
+    margin-bottom: 2px;
+  }
+  .flow-arrow {
+    color: #2563eb;
+    font-weight: bold;
+    font-size: 11pt;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 8px 0;
+    font-size: 8.1pt;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 4.5px 6px;
+    vertical-align: top;
+    text-align: left;
+  }
+  th {
+    background: #1e293b;
+    color: #fff;
+    font-weight: 600;
+    font-size: 8pt;
+  }
+  th code {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr { break-inside: avoid; }
+  .badge {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 7.3pt;
+    font-weight: 700;
+    color: #fff;
+  }
+  .b-v0 { background: #64748b; }
+  .b-v1 { background: #2563eb; }
+  .b-v2 { background: #059669; }
+  .small-list {
+    margin: 3px 0 0 15px;
+    padding: 0;
+  }
+  .small-list li { margin-bottom: 2px; }
+  .page-break { page-break-before: always; }
+  footer {
+    margin-top: 10px;
+    border-top: 1px solid #cbd5e1;
+    padding-top: 4px;
+    font-size: 7.5pt;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>newsret — Project Architecture, Pipeline &amp; Experimental Overview (EN + FA)</h1>
+  <div class="sub">Reproduction &amp; Extension of Guo &amp; Hauptmann (EMNLP 2024): <em>“Fine-Tuning Large Language Models for Stock Return Prediction Using Newsflow”</em> · Repo: <code>github.com/navidZee/llm-stock-return-prediction</code></div>
+  <div class="fa-sub">مرور فنی معماری، خط لوله داده، طراحی زمانی و مراحل آزمایشی پروژه (V0 / V1 / V2)</div>
+</header>
+
+<h2><span>1. Executive Summary &amp; End-to-End Pipeline</span><span class="fa-h">۱. خلاصه اجرایی و جریان کل خط لوله</span></h2>
+<div class="grid-2">
+  <div class="card">
+    <strong>Objective:</strong> This project reproduces and extends Guo &amp; Hauptmann (EMNLP 2024) on the open <strong>FNSPID</strong> dataset (<code>Zihan1004/FNSPID</code>). Rather than converting financial news into generic sentiment labels, we fine-tune pre-trained LLMs (<strong>DeBERTa-v3-large</strong> and <strong>Mistral-7B</strong>) with <strong>LoRA / 4-bit QLoRA + a linear regression head</strong> to predict each US stock’s <strong>next 21-trading-day adjusted return (%)</strong> directly from its previous 7 days of headlines. Portfolios are evaluated out-of-sample across 42 monthly rebalance dates (2017–2020) under strict no-look-ahead constraints.
+  </div>
+  <div class="card fa">
+    <strong>هدف پروژه:</strong> این پروژه مقاله Guo &amp; Hauptmann (EMNLP 2024) را روی دیتاست آزاد <strong>FNSPID</strong> بازتولید و توسعه می‌دهد. به‌جای تبدیل خبرها به برچسب‌های احساسی عمومی، مدل‌های زبانی بزرگ (<strong>DeBERTa-v3-large</strong> و <strong>Mistral-7B</strong>) با <strong>LoRA / QLoRA چهاربیتی و یک لایه رگرسیون خطی</strong> فاین‌تیون می‌شوند تا <strong>بازده تعدیل‌شده ۲۱ روز کاری آینده (%)</strong> هر سهم آمریکایی را مستقیماً از روی تیتر خبرهای ۷ روز گذشته پیش‌بینی کنند.
+  </div>
+</div>
+
+<div class="flow">
+  <div class="flow-step"><strong>1. Raw Data</strong><code>data/raw/</code><br>FNSPID CSV + Zip<br>(6.3 GB)</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-step"><strong>2. Interim</strong><code>data/interim/</code><br>DuckDB &rarr; Parquet<br>(678 MB)</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-step"><strong>3. Processed</strong><code>data/processed/</code><br>train / val / test<br>(60.5 MB)</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-step"><strong>4. Train (GPU)</strong>LoRA + Head<br>Saves <code>/best</code><br>(Vast.ai RTX 4090)</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-step"><strong>5. Predict</strong><code>*_test.parquet</code><br>date, symbol,<br>target, score</div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-step"><strong>6. Evaluate</strong>Table 1 + Figs 3–6<br>Deciles, Sharpe,<br>Rank IC, t-stat</div>
+</div>
+
+<h2><span>2. Temporal Design &amp; Concrete Walkthrough (March 2018)</span><span class="fa-h">۲. طراحی زمانی و مثال یک ماه (مارس ۲۰۱۸)</span></h2>
+
+<div class="callout callout-green">
+  <div class="callout-title">No-Look-Ahead Timeline — Decision Date <code>t = 2018-03-01</code> (First Thursday of March)</div>
+  <div style="font-family:Consolas,'Courier New',monospace;font-size:8pt;background:#fff;border:1px solid #bbf7d0;border-radius:4px;padding:6px 8px;text-align:center;color:#0f172a;margin:4px 0;">
+    <strong>Feb 22 &mdash;&mdash; Feb 28</strong> &nbsp;|&nbsp; <strong>Mar 1 (t, Thu)</strong> &mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&rarr; <strong>Apr 2 (t + 21 trading days)</strong><br>
+    [ 7 days of headlines ] &nbsp;|&nbsp; Portfolio entry (close) &nbsp;&nbsp;&nbsp;&nbsp; Portfolio exit (close)<br>
+    &nbsp;&nbsp;(strictly ts &lt; t) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp; &lt;&mdash;&mdash;&mdash;&mdash; forward <code>adj_close</code> % return (<code>target</code>) &mdash;&mdash;&mdash;&mdash;&gt;
+  </div>
+  <div class="grid-2" style="margin-bottom:0;margin-top:4px;font-size:7.9pt;">
+    <div>
+      <ul class="small-list">
+        <li><strong>Decision rule:</strong> Weekly snapshots on Thursdays (US market open Mon–Fri); monthly portfolios rebalance on the <strong>first Thursday of each month</strong>.</li>
+        <li><strong>Strict news cutoff:</strong> Only headlines in <code>[t - 7d, t)</code> enter the model. Buying at <code>Mar 1</code> close ensures evening news on <code>Feb 28</code> cannot leak into prices.</li>
+        <li><strong>Horizon:</strong> <strong>21 trading days</strong> ≈ 1 calendar month (<code>252 trading days / 12</code>).</li>
+      </ul>
+    </div>
+    <div class="fa" style="font-size:7.9pt;">
+      <ul class="small-list" style="margin:2px 15px 0 0">
+        <li><strong>قاعده تصمیم:</strong> نمونه‌برداری هفتگی در پنج‌شنبه‌ها (بازار آمریکا دوشنبه تا جمعه فعال است)؛ بازتنظیم ماهانه در <strong>اولین پنج‌شنبه هر ماه</strong> انجام می‌شود.</li>
+        <li><strong>برش زمانی دقیق خبرها:</strong> فقط تیترهای بازه <code>[t - 7d, t)</code> وارد مدل می‌شوند و معامله از قیمت بسته شدن روز <code>t</code> آغاز می‌شود تا هیچ نشت اطلاعات آینده وجود نداشته باشد.</li>
+        <li><strong>افق پیش‌بینی:</strong> <strong>۲۱ روز کاری معاملاتی</strong> معادل حدود یک ماه تقویمی است.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card" style="font-size:8pt;">
+    <strong>Six Execution Steps (March 2018 Rebalance):</strong>
+    <ol class="small-list" style="margin:3px 0 0 16px">
+      <li><strong>Point-in-time universe:</strong> Select the top <strong>600</strong> US stocks by trailing 63-day dollar volume (<code>close &times; volume</code>) strictly before <code>t</code>.</li>
+      <li><strong>News aggregation:</strong> Collect up to 20 most recent headlines per stock in <code>[Feb 22, Feb 28]</code> (~330–350 stocks have news; others skipped).</li>
+      <li><strong>Inference:</strong> Pass text through LLM + LoRA + linear regression head (<code>y = w&middot;h + b</code>) &rarr; outputs one scalar <code>score</code> predicting <strong><code>adj_close</code> % return</strong> (adjusts for splits &amp; dividends).</li>
+      <li><strong>Decile ranking:</strong> Sort scored stocks into 10 equal deciles (Decile 9 = top 10%, Decile 0 = bottom 10%).</li>
+      <li><strong>Holding &amp; attribution:</strong> Hold simulated portfolios from <code>Mar 1</code> close to <code>Apr 2</code> close; record LO return, LS return (D9 − D0), and Spearman Rank IC.</li>
+      <li><strong>Full test evaluation:</strong> Repeat across all <strong>42 test months (2017-01 &rarr; 2020-06)</strong> with the <code>/best</code> checkpoint <strong>frozen</strong> (no retraining).</li>
+    </ol>
+  </div>
+  <div class="card fa" style="font-size:8pt;">
+    <strong>شش مرحله اجرایی (مثال مارس ۲۰۱۸):</strong>
+    <ol class="small-list" style="margin:3px 16px 0 0">
+      <li><strong>انتخاب یونیورس لحظه‌ای:</strong> انتخاب ۶۰۰ سهم پرتراکنش آمریکا بر اساس میانگین ارزش معاملات ۶۳ روز کاری قبل از <code>t</code>.</li>
+      <li><strong>تجمیع اخبار:</strong> استخراج حداکثر ۲۰ تیتر آخر هر سهم در بازه ۷ روزه قبل از <code>t</code> (~۳۳۰ تا ۳۵۰ سهم دارای خبر).</li>
+      <li><strong>پیش‌بینی:</strong> عبور متن از LLM + LoRA + لایه خطی (<code>y = w&middot;h + b</code>) و تولید یک عدد <code>score</code> برای درصد تغییر <strong><code>adj_close</code></strong>.</li>
+      <li><strong>دهک‌بندی:</strong> مرتب‌سازی سهم‌ها در ۱۰ دهک مساوی (دهک ۹ بالاترین، دهک ۰ پایین‌ترین پیش‌بینی).</li>
+      <li><strong>دوره نگهداری:</strong> محاسبه بازده واقعی بین ۱ مارس تا ۲ آوریل برای پرتفوی Long-Only، Long-Short و همبستگی Rank IC.</li>
+      <li><strong>ارزیابی کامل:</strong> تکرار برای ۴۲ ماه تست (۲۰۱۷ تا ۲۰۲۰) با مدل <code>/best</code> کاملاً <strong>ثابت و فریز</strong> (بدون آموزش مجدد).</li>
+    </ol>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:10%">Split</th>
+      <th style="width:8%">Symbol</th>
+      <th style="width:28%">7-Day News Window (Input <code>X</code>)</th>
+      <th style="width:19%">Decision Date (<code>t</code>, Thu)</th>
+      <th style="width:18%">Exit (<code>t+21</code> trading d)</th>
+      <th style="width:17%">Real <code>adj_close</code> %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>TRAIN</code></td><td><code>NVDA</code></td><td><code>2011-03-03</code> &rarr; <code>2011-03-09</code> (10 news)</td><td><code>2011-03-10</code> (Thu)</td><td><code>2011-04-08</code></td><td><code>-2.06%</code></td></tr>
+    <tr><td><code>TRAIN</code></td><td><code>NVDA</code></td><td><code>2014-07-17</code> &rarr; <code>2014-07-23</code> (1 news)</td><td><code>2014-07-24</code> (Thu)</td><td><code>2014-08-22</code></td><td><code>+5.82%</code></td></tr>
+    <tr><td><code>VAL</code></td><td><code>NVDA</code></td><td><code>2016-09-29</code> &rarr; <code>2016-10-05</code> (4 news)</td><td><code>2016-10-06</code> (Thu)</td><td><code>2016-11-04</code></td><td><code>+0.34%</code></td></tr>
+    <tr><td><code>TEST</code></td><td><code>NVDA</code></td><td><code>2018-02-22</code> &rarr; <code>2018-02-28</code> (6 news)</td><td><code>2018-03-01</code> (Thu)</td><td><code>2018-04-02</code></td><td><code>-4.81%</code></td></tr>
+    <tr><td><code>TEST</code></td><td><code>GOOG</code></td><td><code>2020-01-30</code> &rarr; <code>2020-02-05</code> (20 news)</td><td><code>2020-02-06</code> (Thu)</td><td><code>2020-03-09</code></td><td><code>-17.66%</code></td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-amber">
+  <div class="callout-title">Strict Temporal Split Protocol (Single Fixed Split) &nbsp;|&nbsp; <span class="fa" style="font-size:8.6pt;color:#92400e">پروتکل تقسیم‌بندی زمانی (بدون نشت داده)</span></div>
+  <div class="grid-2" style="margin-bottom:0;font-size:8pt;">
+    <div>
+      <strong><code>Split</code> is assigned by Decision date <code>t</code></strong> (train/val rows whose <code>exit_date</code> enters the next split are dropped):
+      <ul class="small-list">
+        <li><strong>Train (<code>2010–2015</code>, 91,765 rows):</strong> Used once to optimize LoRA + regression head weights.</li>
+        <li><strong>Val (<code>2016</code>, 16,661 rows, 548 stocks):</strong> Evaluated periodically during training to select the <code>/best</code> checkpoint and trigger early stopping. Never updates weights.</li>
+        <li><strong>Test (<code>2017–2020-06</code>, 42 monthly rebalances):</strong> Held out strictly until training completes. <code>/best</code> runs frozen inference only (<code>eval()</code>, <code>no_grad()</code>).</li>
+      </ul>
+    </div>
+    <div class="fa" style="font-size:8pt;">
+      <strong>تقسیم بر اساس تاریخ تصمیم <code>t</code> انجام می‌شود</strong> (و ردیف‌هایی که <code>exit_date</code> آن‌ها وارد بازه بعدی می‌شود حذف می‌شوند):
+      <ul class="small-list" style="margin:2px 15px 0 0">
+        <li><strong>Train (<code>2010–2015</code>، ۹۱٬۷۶۵ نمونه):</strong> آموزش یک‌باره وزن‌های LoRA و لایه خطی.</li>
+        <li><strong>Val (<code>2016</code>، ۱۶٬۶۶۱ نمونه):</strong> ارزیابی دوره‌ای حین آموزش برای انتخاب <code>/best</code> و توقف زودهنگام (بدون آپدیت وزن).</li>
+        <li><strong>Test (<code>2017–2020-06</code>، ۴۲ بازتنظیم ماهانه):</strong> کاملاً ایزوله و فقط برای ارزیابی نهایی با مدل فریز‌شده.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<h2><span>3. Repository Structure &amp; Checkpoints</span><span class="fa-h">۳. ساختار مخزن و ذخیره‌سازی چک‌پوینت‌ها</span></h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:26%">Path</th>
+      <th style="width:39%">Description (EN)</th>
+      <th style="width:35%">توضیح (FA)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>data/raw/</code></td><td>Original FNSPID downloads: <code>All_external.csv</code> (5.7 GB) and <code>full_history.zip</code> (0.6 GB). Excluded from Git.</td><td class="fa">فایل‌های خام FNSPID (خارج از گیت).</td></tr>
+    <tr><td><code>data/interim/</code></td><td>Cleaned Parquet tables (<code>news.parquet</code>, <code>prices.parquet</code>) built out-of-core via DuckDB/pandas. Excluded from Git.</td><td class="fa">جداول میانی تمیزشده Parquet (خارج از گیت).</td></tr>
+    <tr><td><code>data/processed/</code></td><td>Final model-ready splits (<code>train</code>, <code>val</code>, <code>test</code>, <code>universe</code>) + <code>stats.json</code> (60.5 MB, tracked on GitHub).</td><td class="fa">دیتاست نهایی آماده مدل و فایل <code>stats.json</code> (روی گیت‌هاب).</td></tr>
+    <tr><td><code>src/newsret/</code></td><td>Core Python package: <code>cli.py</code>, <code>config.py</code>, <code>data/</code>, <code>models/</code>, <code>train.py</code>, <code>predict.py</code>, <code>baselines/</code>, <code>eval/</code>.</td><td class="fa">بسته اصلی کد شامل پردازش داده، مدل، آموزش و ارزیابی.</td></tr>
+    <tr><td><code>configs/</code>, <code>budget/</code>, <code>v2/</code></td><td>Declarative YAML configs for paper defaults, V1 Oct 2026 budget runs, and V0+V2 experiments.</td><td class="fa">فایل‌های پیکربندی YAML برای آزمایش‌های V0، V1 و V2.</td></tr>
+    <tr><td><code>scripts/</code> &amp; <code>tests/</code></td><td>GPU automation scripts (<code>cloud_setup.sh</code>, <code>run_all_gpu.sh</code>, <code>run_v2_gpu.sh</code>) and 15 pytest unit tests.</td><td class="fa">اسکریپت‌های اجرای ابری و ۱۵ تست خودکار pytest.</td></tr>
+    <tr><td><code>outputs/predictions/</code></td><td>Standardized 4-column test predictions (<code>date, symbol, target, score</code>) for every model and baseline.</td><td class="fa">فایل‌های پیش‌بینی استاندارد ۴ ستونی برای تمام مدل‌ها.</td></tr>
+    <tr><td><code>outputs/results/</code></td><td><code>table1_portfolios.{csv,md}</code>, <code>decile_metrics.csv</code>, <code>monthly_returns.csv</code>, and <code>fig3</code>–<code>fig6</code> PNGs.</td><td class="fa">جدول ۱، معیارهای دهکی و نمودارهای مقایسه‌ای نهایی.</td></tr>
+    <tr><td><code>outputs/cloud/</code></td><td>Vast.ai RTX 4090 terminal logs and validation history curves (<code>*_history.csv</code>).</td><td class="fa">لاگ‌های کامل اجرای GPU و منحنی‌های اعتبارسنجی.</td></tr>
+    <tr><td><code>outputs/checkpoints/</code></td><td>Saved <code>&lt;run&gt;/best/</code> checkpoints (LoRA adapter + linear head + config JSON, ~7–42 MB each).</td><td class="fa">مدل‌های ذخیره‌شده <code>/best</code> (آداپتور LoRA و هد خطی).</td></tr>
+    <tr><td><code>docs/</code> &amp; <code>.tours/</code></td><td><code>PROJECT_GUIDE.md</code>, presentation slides, bilingual VS CodeTour, and project overview documents.</td><td class="fa">راهنمای فنی، اسلاید ارائه، تور کد و مستندات پروژه.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <div class="callout-title">Checkpoint Selection: <code>/best</code> vs <code>/last</code> &nbsp;|&nbsp; <span class="fa" style="font-size:8.6pt">نحوه انتخاب چک‌پوینت <code>/best</code></span></div>
+  <div class="grid-2" style="margin-bottom:0;font-size:8.1pt;">
+    <div>
+      Every <code>eval_every_steps</code> (500–750 steps), training pauses to evaluate on <strong>unseen 2016 validation data</strong>:
+      <ul class="small-list">
+        <li><strong><code>/best/</code></strong> saves the checkpoint with the top validation score (lowest <code>val_rmse</code> in V1; highest <code>val_rank_ic</code> in V2). Example: Step 500 (<code>0.015</code>) &rarr; Step 1000 (<code>0.028</code>, saved) &rarr; Step 1500 (<code>0.012</code>, ignored). Used for test inference.</li>
+        <li><strong><code>/last/</code></strong> records the final training step for diagnostics.</li>
+        <li><strong>Contents (~7 MB DeBERTa / ~42 MB Mistral):</strong> <code>adapter_model.safetensors</code>, <code>adapter_config.json</code>, <code>head.pt</code>, and <code>model_config.json</code>. Base LLM weights are loaded from Hugging Face at inference time.</li>
+      </ul>
+    </div>
+    <div class="fa" style="font-size:8.1pt;">
+      هر ۵۰۰ تا ۷۵۰ قدم یک‌بار، مدل روی <strong>دیتای اعتبارسنجی ۲۰۱۶</strong> ارزیابی می‌شود:
+      <ul class="small-list" style="margin:2px 15px 0 0">
+        <li><strong><code>/best/</code></strong> بهترین نسخه از نظر معیار اعتبارسنجی را نگه می‌دارد (کمترین MSE در V1؛ بالاترین Rank IC در V2). در مرحله تست فقط همین پوشه لود می‌شود.</li>
+        <li><strong><code>/last/</code></strong> وضعیت نهایی پایان آموزش را برای بررسی خطا نگه می‌دارد.</li>
+        <li><strong>محتویات (۷ تا ۴۲ مگابایت):</strong> فقط وزن‌های LoRA (<code>adapter_model.safetensors</code>)، لایه خطی (<code>head.pt</code>) و فایل‌های کانفیگ ذخیره می‌شوند؛ مدل پایه هنگام بارگذاری از Hugging Face فراخوانی می‌شود.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<h2><span>4. Methodology &amp; Evaluation Metrics</span><span class="fa-h">۴. روش‌شناسی و معیارهای ارزیابی</span></h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:22%">Component</th>
+      <th style="width:42%">Specification (EN)</th>
+      <th style="width:36%">توضیح فنی (FA)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Model Architecture</strong></td><td><code>r̂ = f(g(X))</code>: pre-trained encoder (DeBERTa-v3-large, 435M) or decoder (Mistral-7B, 7B) + LoRA (0.15%–0.41% trainable params) + <code>Linear(hidden, 1)</code> head. 4-bit NF4 QLoRA for Mistral.</td><td class="fa">مدل پایه + LoRA (فقط ۰.۱۵٪ تا ۰.۴۱٪ پارامترها قابل آموزش) + یک لایه خطی نهایی. برای Mistral از QLoRA چهاربیتی استفاده شده.</td></tr>
+    <tr><td><strong>Token Pooling</strong></td><td><em>Bottleneck</em>: <code>[MASK]</code> token before <code>[SEP]</code> (encoder) or last real token (decoder). <em>Aggregated</em>: masked mean over all tokens. Left-truncation preserves newest news (max 512 tokens).</td><td class="fa">حالت Bottleneck یک توکن خلاصه‌کننده و حالت Aggregated میانگین تمام توکن‌ها را می‌گیرد. کوتاه‌سازی از چپ انجام می‌شود تا خبرهای جدیدتر حفظ شوند.</td></tr>
+    <tr><td><strong>Portfolio Backtest</strong></td><td>Monthly equal-weighted decile portfolios: <strong>Long-Only</strong> (D9), <strong>Long-Short</strong> (D9 − D0), and <strong>Universe EW</strong> benchmark. Annualised return (compounded) and Sharpe ratio (<code>mean/std &times; &radic;12</code>, rf=0).</td><td class="fa">پرتفوی‌های دهکی هم‌وزن ماهانه (Long-Only: دهک ۹؛ Long-Short: دهک ۹ منهای ۰)، بازده سالانه مرکب و نسبت شارپ.</td></tr>
+    <tr><td><strong>Signal &amp; Robustness</strong></td><td>Mean Spearman <strong>Rank IC</strong> and cross-date <strong>t-stat</strong>, <strong>Pre-2020 vs 2020</strong> Sharpe split (isolates COVID shock), and <strong>15 bps net-of-cost</strong> Sharpe based on monthly one-way turnover.</td><td class="fa">همبستگی رتبه‌ای Spearman و آماره t، تفکیک شارپ قبل و بعد از ۲۰۲۰ (بررسی اثر کرونا) و شارپ خالص پس از کسر کارمزد ۱۵ bps.</td></tr>
+    <tr><td><strong>Data Limitations</strong></td><td>FNSPID <code>All_external.csv</code> provides headlines only (no full articles), exhibits <strong>survivorship bias</strong> (delisted stocks absent), and ends June 2020 (COVID-19 included in test).</td><td class="fa">فقط تیتر اخبار (بدون متن کامل)، سوگیری بقا (نبود شرکت‌های حذف‌شده) و هم‌زمانی بازه تست با شوک کرونا.</td></tr>
+  </tbody>
+</table>
+
+<h2><span>5. Three-Stage Experimental Progression (V0 &rarr; V1 &rarr; V2)</span><span class="fa-h">۵. سیر تکامل سه‌مرحله‌ای آزمایش‌ها</span></h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:14%">Stage</th>
+      <th style="width:23%">Runs</th>
+      <th style="width:33%">Configuration &amp; Purpose (EN)</th>
+      <th style="width:30%">هدف علمی مرحله (FA)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge b-v0">V0_Base</span></td>
+      <td><code>v0_mistral_zeroshot</code><br><code>v0_mistral_probe</code></td>
+      <td><strong>No LLM fine-tuning.</strong> Zero-shot scores via <code>logit("Up") - logit("Down")</code>; Frozen Probe freezes Mistral-7B and trains only the linear head.</td>
+      <td class="fa">خط پایه بدون فاین‌تیون کردن LLM برای سنجش دقیق اثر افزوده LoRA.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-v1">V1_Paper</span></td>
+      <td><code>deberta_{bot,agg}</code><br><code>mistral_{bot,agg}</code></td>
+      <td><strong>Faithful EMNLP 2024 reproduction</strong> (tagged <code>v1-reproduction</code>): raw % return target, MSE loss, linear LR, LoRA <code>r=4</code>, val MSE checkpoint selection.</td>
+      <td class="fa">بازتولید وفادار مقاله اصلی (تگ <code>v1-reproduction</code> روی گیت‌هاب).</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-v2">V2_Improved</span></td>
+      <td><code>v2_deberta_aggregated</code><br><code>v2_mistral_aggregated</code></td>
+      <td><strong>Fine-tuning improvements:</strong> per-date <strong>z-score target</strong>, <strong>date-grouped batches</strong>, <strong>MSE + Pearson IC loss</strong>, <strong>two-stage head warmup</strong>, cosine LR, dropout, and <strong>val Rank IC</strong> selection.</td>
+      <td class="fa">رفع overfitting و ارتقای قدرت رتبه‌بندی نسبت به V1 با هدف‌گذاری ترکیبی و آموزش دومرحله‌ای.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-amber">
+  <div class="callout-title">Key Diagnosis from V1 (Oct 2026) Motivating V2 &nbsp;|&nbsp; <span class="fa" style="font-size:8.6pt;color:#92400e">تشخیص کلیدی از نتایج V1 که انگیزه طراحی V2 بود</span></div>
+  In V1, <code>Mistral_Aggregated</code> achieved the highest full-period Long-Short return (<strong>+6.40% ann., 0.51 Sharpe</strong>; 15 bps net Sharpe <strong>0.32</strong>), outperforming DeBERTa and sentiment baselines (FinBERT <code>-2.70%</code>, FinVADER <code>-4.42%</code>). However, (1) gains concentrated heavily in two COVID crash months (pre-2020 Sharpe: <strong>0.31</strong> vs FinBERT <strong>0.68</strong>), (2) Rank IC was statistically weak (<code>0.02</code>, <code>t = 1.67</code>), and (3) validation RMSE rose during training due to noisy raw-return MSE targets and un-warmed head gradients. <strong>V2 directly addresses these failure modes.</strong>
+</div>
+
+<footer>
+  <span>newsret — Technical Project Overview (EN + FA)</span>
+  <span>Imam Reza University · Generated 2026-12-25</span>
+</footer>
+
+</body>
+</html>

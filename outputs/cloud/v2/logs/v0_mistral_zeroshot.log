@@ -1,0 +1,13 @@
+V0 zero-shot mistralai/Mistral-7B-v0.1: up_id=4324 ('Up') dn_id=8560 ('Down')
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:09<00:09,  9.55s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:13<00:00,  6.31s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:13<00:00,  6.80s/it]
+  zeroshot test: 16/15,358
+  zeroshot test: 1,616/15,358
+  zeroshot test: 3,216/15,358
+  zeroshot test: 4,816/15,358
+  zeroshot test: 6,416/15,358
+  zeroshot test: 8,016/15,358
+  zeroshot test: 9,616/15,358
+  zeroshot test: 11,216/15,358
+  zeroshot test: 12,816/15,358
+  zeroshot test: 14,416/15,358
+Wrote outputs/predictions/v0_mistral_zeroshot_test.parquet (15,358 rows)
