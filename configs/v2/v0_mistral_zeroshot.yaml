@@ -1,0 +1,16 @@
+# V0 zero-shot baseline (no fine-tuning at all): score = logit(" Up") - logit(" Down")
+data_config: ../data.yaml
+
+model:
+  name: mistralai/Mistral-7B-v0.1
+  arch: decoder
+  pooling: aggregated
+  max_length: 512
+  load_in_4bit: true
+  gradient_checkpointing: false
+
+train:
+  run_name: v0_mistral_zeroshot
+  output_dir: outputs
+  per_device_batch_size: 16
+  bf16: true

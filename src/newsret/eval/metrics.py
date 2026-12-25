@@ -48,8 +48,10 @@ def overall_metrics(pred: pd.DataFrame) -> dict:
     err = pred["score"] - pred["target"]
     ic = pred.groupby("date").apply(lambda x: x["score"].corr(x["target"], method="spearman"),
                                     include_groups=False).dropna()
+    tstat = float(ic.mean() / (ic.std(ddof=1) / np.sqrt(len(ic)))) if len(ic) > 1 and ic.std(ddof=1) > 0 else float("nan")
     return {
         "rmse": float(np.sqrt(np.mean(err ** 2))),
         "mean_rank_ic": float(ic.mean()) if len(ic) else float("nan"),
+        "rank_ic_tstat": tstat,
         "n": int(len(pred)),
     }

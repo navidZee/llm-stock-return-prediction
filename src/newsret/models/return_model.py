@@ -20,16 +20,23 @@ META_FILE = "model_config.json"
 
 
 class NewsReturnModel(nn.Module):
-    def __init__(self, backbone: nn.Module, hidden_size: int, pooling: str):
+    def __init__(self, backbone: nn.Module, hidden_size: int, pooling: str,
+                 head_dropout: float = 0.0, freeze_backbone: bool = False):
         super().__init__()
         self.backbone = backbone
         self.pooling = pooling
+        self.drop = nn.Dropout(head_dropout)
         self.head = nn.Linear(hidden_size, 1)
+        self.freeze_backbone = freeze_backbone
 
     def forward(self, input_ids, attention_mask, pool_index, labels=None):
-        hidden = self.backbone(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
+        if self.freeze_backbone:
+            with torch.no_grad():
+                hidden = self.backbone(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
+        else:
+            hidden = self.backbone(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
         rep = pool(hidden, attention_mask, pool_index, self.pooling).float()
-        pred = self.head(rep).squeeze(-1)
+        pred = self.head(self.drop(rep)).squeeze(-1)
         loss = nn.functional.mse_loss(pred, labels) if labels is not None else None
         return loss, pred
 
@@ -51,9 +58,17 @@ def _load_backbone(cfg: ModelConfig, use_bf16: bool):
 
 
 def build_model(cfg: ModelConfig, use_bf16: bool = True) -> NewsReturnModel:
+    backbone = _load_backbone(cfg, use_bf16)
+    if hasattr(backbone.config, "use_cache"):
+        backbone.config.use_cache = False
+    if cfg.freeze_backbone:
+        for p in backbone.parameters():
+            p.requires_grad = False
+        return NewsReturnModel(backbone, backbone.config.hidden_size, cfg.pooling,
+                               head_dropout=cfg.head_dropout, freeze_backbone=True)
+
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 
-    backbone = _load_backbone(cfg, use_bf16)
     if cfg.load_in_4bit:
         backbone = prepare_model_for_kbit_training(
             backbone, use_gradient_checkpointing=cfg.gradient_checkpointing,
@@ -61,34 +76,38 @@ def build_model(cfg: ModelConfig, use_bf16: bool = True) -> NewsReturnModel:
     elif cfg.gradient_checkpointing:
         backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         backbone.enable_input_require_grads()
-    if hasattr(backbone.config, "use_cache"):
-        backbone.config.use_cache = False
-    lora = LoraConfig(r=cfg.lora_r, lora_alpha=cfg.lora_alpha, lora_dropout=cfg.lora_dropout,
-                      target_modules=cfg.lora_target, bias="none")
-    backbone = get_peft_model(backbone, lora)
+    lora_kwargs = dict(r=cfg.lora_r, lora_alpha=cfg.lora_alpha, lora_dropout=cfg.lora_dropout,
+                       target_modules=cfg.lora_target, bias="none")
+    if cfg.use_dora:
+        lora_kwargs["use_dora"] = True
+    backbone = get_peft_model(backbone, LoraConfig(**lora_kwargs))
     # keep trainable LoRA weights in fp32 for stable optimisation; compute runs under autocast
     for p in backbone.parameters():
         if p.requires_grad:
             p.data = p.data.float()
-    model = NewsReturnModel(backbone, backbone.config.hidden_size, cfg.pooling)
-    return model
+    return NewsReturnModel(backbone, backbone.config.hidden_size, cfg.pooling,
+                           head_dropout=cfg.head_dropout, freeze_backbone=False)
 
 
 def save_model(model: NewsReturnModel, cfg: ModelConfig, out_dir: str | Path) -> None:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    model.backbone.save_pretrained(out_dir)  # LoRA adapter only
+    if not cfg.freeze_backbone:
+        model.backbone.save_pretrained(out_dir)  # LoRA adapter only
     torch.save(model.head.state_dict(), out_dir / HEAD_FILE)
     (out_dir / META_FILE).write_text(json.dumps(cfg.__dict__, indent=2), encoding="utf-8")
 
 
 def load_model(ckpt_dir: str | Path, use_bf16: bool = True) -> tuple[NewsReturnModel, ModelConfig]:
-    from peft import PeftModel
-
     ckpt_dir = Path(ckpt_dir)
     cfg = ModelConfig(**json.loads((ckpt_dir / META_FILE).read_text(encoding="utf-8")))
     base = _load_backbone(cfg, use_bf16)
-    backbone = PeftModel.from_pretrained(base, ckpt_dir)
-    model = NewsReturnModel(backbone, base.config.hidden_size, cfg.pooling)
+    if cfg.freeze_backbone:
+        backbone = base
+    else:
+        from peft import PeftModel
+        backbone = PeftModel.from_pretrained(base, ckpt_dir)
+    model = NewsReturnModel(backbone, base.config.hidden_size, cfg.pooling,
+                            head_dropout=cfg.head_dropout, freeze_backbone=cfg.freeze_backbone)
     model.head.load_state_dict(torch.load(ckpt_dir / HEAD_FILE, map_location="cpu"))
     return model, cfg

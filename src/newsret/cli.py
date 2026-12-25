@@ -25,7 +25,7 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="newsret")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ["download", "prepare-prices", "prepare-news", "build", "synth", "train", "predict",
-                 "sentiment", "evaluate"]:
+                 "zeroshot", "sentiment", "evaluate"]:
         p = sub.add_parser(name)
         p.add_argument("--config", default="configs/data.yaml")
         if name == "download":
@@ -35,10 +35,14 @@ def main(argv: list[str] | None = None) -> None:
             p.add_argument("--split", nargs="+", default=["val", "test"])
             p.add_argument("--rebalance-only", action="store_true",
                            help="score only the monthly rebalance dates (saves GPU time)")
+        if name == "zeroshot":
+            p.add_argument("--split", nargs="+", default=["test"])
+            p.add_argument("--rebalance-only", action="store_true",
+                           help="score only the monthly rebalance dates (saves GPU time)")
         if name == "sentiment":
             p.add_argument("--method", choices=["finvader", "finbert"], required=True)
             p.add_argument("--split", nargs="+", default=["test"])
-        if name in ("predict", "sentiment", "evaluate"):
+        if name in ("predict", "zeroshot", "sentiment", "evaluate"):
             p.add_argument("--pred-dir", help="default: <output_dir>/predictions")
         if name == "evaluate":
             p.add_argument("--split", default="test")
@@ -77,6 +81,10 @@ def main(argv: list[str] | None = None) -> None:
         ckpt = args.ckpt or Path(cfg.train.output_dir) / cfg.train.run_name / "best"
         for split in args.split:
             predict(cfg, ckpt, split, pred_dir, rebalance_only=args.rebalance_only)
+    elif args.cmd == "zeroshot":
+        from newsret.baselines.zeroshot import zeroshot_predictions
+        for split in args.split:
+            zeroshot_predictions(cfg, split, pred_dir, rebalance_only=args.rebalance_only)
     elif args.cmd == "sentiment":
         from newsret.baselines.sentiment import sentiment_predictions
         for split in args.split:

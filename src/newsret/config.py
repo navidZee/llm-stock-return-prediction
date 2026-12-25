@@ -54,6 +54,9 @@ class ModelConfig:
     gradient_checkpointing: bool = True
     load_in_4bit: bool = False  # QLoRA (needs CUDA + bitsandbytes); budget deviation from the paper
     trust_remote_code: bool = False
+    freeze_backbone: bool = False
+    use_dora: bool = False
+    head_dropout: float = 0.0
 
 
 @dataclass
@@ -75,6 +78,12 @@ class TrainConfig:
     bf16: bool = True  # used only when CUDA is available
     num_workers: int = 2
     log_every_steps: int = 50
+    target_mode: str = "raw"  # "raw" | "excess" | "zscore"
+    loss_type: str = "mse"  # "mse" | "ic" | "mse_ic"
+    group_by_date: bool = False
+    lr_schedule: str = "linear"  # "linear" | "cosine"
+    head_warmup_steps: int = 0
+    select_metric: str = "val_mse"  # "val_mse" | "val_rank_ic"
 
 
 @dataclass

@@ -1,0 +1,30 @@
+# V0 frozen-backbone linear probe (no LLM fine-tuning; isolates LoRA gain in V1/V2)
+data_config: ../data.yaml
+
+model:
+  name: mistralai/Mistral-7B-v0.1
+  arch: decoder
+  pooling: aggregated
+  max_length: 512
+  freeze_backbone: true
+  gradient_checkpointing: false
+  load_in_4bit: true
+
+train:
+  run_name: v0_mistral_probe
+  output_dir: outputs
+  batch_size: 32
+  per_device_batch_size: 32
+  lr: 1.0e-3
+  weight_decay: 0.01
+  warmup_steps: 50
+  epochs: 1
+  max_train_samples: 50000
+  eval_every_steps: 500
+  max_eval_samples: 6000
+  early_stopping_patience: 4
+  target_mode: zscore
+  loss_type: mse_ic
+  group_by_date: true
+  select_metric: val_rank_ic
+  num_workers: 4

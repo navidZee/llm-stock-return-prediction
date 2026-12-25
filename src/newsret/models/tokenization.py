@@ -97,3 +97,34 @@ class LengthGroupedSampler(torch.utils.data.Sampler):
         rng.shuffle(batches)
         for b in batches:
             yield from b
+
+
+class DateGroupedSampler(torch.utils.data.Sampler):
+    """Group mini-batches by date so cross-sectional ranking / IC loss operates on same-date stocks."""
+
+    def __init__(self, dates: list, batch_size: int, seed: int = 0):
+        self.batch_size = batch_size
+        self.seed = seed
+        self.epoch = 0
+        self.groups: list[list[int]] = []
+        by_date: dict = {}
+        for i, d in enumerate(dates):
+            by_date.setdefault(str(d), []).append(i)
+        self.groups = list(by_date.values())
+        self._n = len(dates)
+
+    def __len__(self) -> int:
+        return self._n
+
+    def __iter__(self):
+        rng = random.Random(self.seed + self.epoch)
+        self.epoch += 1
+        batches: list[list[int]] = []
+        for g in self.groups:
+            items = list(g)
+            rng.shuffle(items)
+            for i in range(0, len(items), self.batch_size):
+                batches.append(items[i:i + self.batch_size])
+        rng.shuffle(batches)
+        for b in batches:
+            yield from b

@@ -1,0 +1,37 @@
+# V2 improved Mistral-7B (4-bit QLoRA, r=4 so saved adapter stays ~42 MB < GitHub 50 MB limit)
+data_config: ../data.yaml
+
+model:
+  name: mistralai/Mistral-7B-v0.1
+  arch: decoder
+  pooling: aggregated
+  max_length: 512
+  lora_r: 4
+  lora_alpha: 16
+  lora_dropout: 0.05
+  head_dropout: 0.1
+  lora_target: all-linear
+  gradient_checkpointing: true
+  load_in_4bit: true
+
+train:
+  run_name: v2_mistral_aggregated
+  output_dir: outputs
+  batch_size: 32
+  per_device_batch_size: 16
+  lr: 2.0e-5
+  head_lr: 2.0e-4
+  weight_decay: 0.01
+  warmup_steps: 100
+  head_warmup_steps: 80
+  lr_schedule: cosine
+  epochs: 1.5
+  max_train_samples: 60000
+  eval_every_steps: 500
+  max_eval_samples: 6000
+  early_stopping_patience: 4
+  target_mode: zscore
+  loss_type: mse_ic
+  group_by_date: true
+  select_metric: val_rank_ic
+  num_workers: 4
