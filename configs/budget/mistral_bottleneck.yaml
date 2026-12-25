@@ -1,0 +1,28 @@
+# Budget run for one RTX 4090 (24 GB), ~$5 total credit.
+# Deviations from the paper: 4-bit QLoRA base weights, training subsample, 1 epoch.
+data_config: ../data.yaml
+
+model:
+  name: mistralai/Mistral-7B-v0.1
+  arch: decoder
+  pooling: bottleneck
+  max_length: 512
+  lora_r: 4
+  lora_alpha: 8
+  lora_target: all-linear
+  gradient_checkpointing: true
+  load_in_4bit: true
+
+train:
+  run_name: mistral_bottleneck
+  output_dir: outputs
+  batch_size: 32
+  per_device_batch_size: 16
+  lr: 1.0e-4             # paper: 1e-5 over ~10 epochs; raised because this run has ~70x fewer optimizer steps
+  warmup_steps: 100
+  epochs: 1              # paper: 10
+  max_train_samples: 50000   # of 91,765; paper used all 366k. ~2 h per run on a 4090 (estimate)
+  eval_every_steps: 500
+  max_eval_samples: 3000
+  early_stopping_patience: 3
+  num_workers: 4

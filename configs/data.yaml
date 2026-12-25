@@ -1,0 +1,27 @@
+# Shared data settings (FNSPID, North-America-like universe).
+data:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  news_files:
+    - Stock_news/All_external.csv
+    # - Stock_news/nasdaq_exteral_data.csv   # 23 GB, adds nasdaq.com articles + summaries
+  price_zip: Stock_price/full_history.zip
+
+  weekday: 3            # Thursday
+  lookback_days: 7      # paper: one-week look-back window
+  horizon_days: 21      # 1-month forward return (trading days)
+  universe_size: 600    # paper NA universe: 630 stocks
+  liquidity_window: 63
+  min_price: 1.0
+  max_abs_return: 300.0
+  max_news_per_instance: 20
+  max_summary_chars: 400
+  use_summary: true
+
+  start_date: "2010-01-01"
+  train_end: "2015-12-31"
+  val_start: "2016-01-01"
+  val_end: "2016-12-31"
+  test_start: "2017-01-01"
+  end_date: "2020-06-30"   # All_external.csv news ends 2020-06-11

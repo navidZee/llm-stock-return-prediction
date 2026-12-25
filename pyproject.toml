@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "newsret"
+version = "0.1.0"
+description = "Reproduction of 'Fine-Tuning Large Language Models for Stock Return Prediction Using Newsflow' (Guo & Hauptmann, EMNLP 2024)"
+requires-python = ">=3.10"
+dependencies = []  # see requirements.txt / requirements-gpu.txt
+
+[project.scripts]
+newsret = "newsret.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

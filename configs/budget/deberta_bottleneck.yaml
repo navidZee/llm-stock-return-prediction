@@ -1,0 +1,25 @@
+# Budget run for one RTX 4090 (24 GB), ~$5 total credit. Full training data, 2 epochs.
+data_config: ../data.yaml
+
+model:
+  name: microsoft/deberta-v3-large
+  arch: encoder
+  pooling: bottleneck
+  max_length: 512
+  lora_r: 4
+  lora_alpha: 8
+  lora_target: all-linear
+  gradient_checkpointing: true
+
+train:
+  run_name: deberta_bottleneck
+  output_dir: outputs
+  batch_size: 32
+  per_device_batch_size: 32
+  lr: 5.0e-5             # paper: 1e-5 over 10 epochs; raised for the 2-epoch budget run
+  warmup_steps: 100
+  epochs: 2              # paper: 10; ~15-20 min per epoch on a 4090 (estimate)
+  eval_every_steps: 1500
+  max_eval_samples: 5000
+  early_stopping_patience: 3
+  num_workers: 4

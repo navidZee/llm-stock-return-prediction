@@ -1,0 +1,42 @@
+train=50,000  val=3,000  device=cuda
+tokens/instance: mean=77.4 max=512  truncated=0.11%
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:10<00:10, 10.48s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:15<00:00,  7.09s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:15<00:00,  7.60s/it]
+trainable params: 10,485,760 || all params: 7,121,145,856 || trainable%: 0.1472
+optimizer steps: 1,563 (grad_accum=2, effective batch=32)
+step 50/1563  train_mse=75.342  lr=5.00e-05  90s
+step 100/1563  train_mse=81.319  lr=1.00e-04  185s
+step 150/1563  train_mse=76.666  lr=9.66e-05  272s
+step 200/1563  train_mse=86.665  lr=9.32e-05  351s
+step 250/1563  train_mse=79.676  lr=8.97e-05  453s
+step 300/1563  train_mse=79.569  lr=8.63e-05  537s
+step 350/1563  train_mse=65.061  lr=8.29e-05  619s
+step 400/1563  train_mse=69.858  lr=7.95e-05  710s
+step 450/1563  train_mse=70.414  lr=7.61e-05  797s
+step 500/1563  train_mse=77.928  lr=7.27e-05  899s
+  eval step 500: val_rmse=11.4294
+step 550/1563  train_mse=72.387  lr=6.92e-05  1044s
+step 600/1563  train_mse=71.804  lr=6.58e-05  1124s
+step 650/1563  train_mse=86.934  lr=6.24e-05  1221s
+step 700/1563  train_mse=79.258  lr=5.90e-05  1309s
+step 750/1563  train_mse=70.811  lr=5.56e-05  1412s
+step 800/1563  train_mse=87.632  lr=5.22e-05  1501s
+step 850/1563  train_mse=77.252  lr=4.87e-05  1591s
+step 900/1563  train_mse=84.908  lr=4.53e-05  1685s
+step 950/1563  train_mse=71.729  lr=4.19e-05  1773s
+step 1000/1563  train_mse=72.631  lr=3.85e-05  1857s
+  eval step 1000: val_rmse=11.5185
+step 1050/1563  train_mse=82.786  lr=3.51e-05  1991s
+step 1100/1563  train_mse=79.615  lr=3.16e-05  2079s
+step 1150/1563  train_mse=78.507  lr=2.82e-05  2185s
+step 1200/1563  train_mse=81.063  lr=2.48e-05  2266s
+step 1250/1563  train_mse=69.639  lr=2.14e-05  2350s
+step 1300/1563  train_mse=69.403  lr=1.80e-05  2433s
+step 1350/1563  train_mse=83.102  lr=1.46e-05  2515s
+step 1400/1563  train_mse=73.555  lr=1.11e-05  2594s
+step 1450/1563  train_mse=71.888  lr=7.72e-06  2679s
+step 1500/1563  train_mse=74.813  lr=4.31e-06  2763s
+  eval step 1500: val_rmse=11.7268
+step 1550/1563  train_mse=80.595  lr=8.89e-07  2907s
+  eval step 1563: val_rmse=11.7176
+Early stopping.
+Best val RMSE 11.4294; checkpoints in outputs/mistral_bottleneck

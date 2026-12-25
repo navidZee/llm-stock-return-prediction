@@ -1,0 +1,36 @@
+# Tiny end-to-end CPU test on synthetic data:
+#   newsret synth --config configs/smoke.yaml
+#   newsret train --config configs/smoke.yaml   (etc.)
+data_config: data.yaml
+
+data:
+  processed_dir: data/synthetic/processed
+  interim_dir: data/synthetic/interim
+  universe_size: 60
+  start_date: "2016-01-01"
+  train_end: "2018-12-31"
+  val_start: "2019-01-01"
+  val_end: "2019-06-30"
+  test_start: "2019-07-01"
+  end_date: "2020-12-31"
+
+model:
+  name: microsoft/deberta-v3-xsmall
+  arch: encoder
+  pooling: aggregated
+  max_length: 128
+  gradient_checkpointing: false
+
+train:
+  run_name: debertaxs_aggregated
+  output_dir: outputs/smoke
+  batch_size: 16
+  per_device_batch_size: 16
+  lr: 2.0e-4
+  warmup_steps: 10
+  epochs: 1
+  eval_every_steps: 50
+  max_train_samples: 2000
+  max_eval_samples: 500
+  num_workers: 0
+  log_every_steps: 10

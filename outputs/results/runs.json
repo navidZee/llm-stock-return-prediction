@@ -1,0 +1,8 @@
+[
+  "deberta_aggregated",
+  "deberta_bottleneck",
+  "mistral_aggregated",
+  "mistral_bottleneck",
+  "sentiment_finbert",
+  "sentiment_finvader"
+]

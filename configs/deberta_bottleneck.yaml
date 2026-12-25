@@ -1,0 +1,23 @@
+data_config: data.yaml
+
+model:
+  name: microsoft/deberta-v3-large
+  arch: encoder
+  pooling: bottleneck
+  max_length: 512
+  lora_r: 4            # paper: LoRA rank 4 on all linear layers
+  lora_alpha: 8
+  lora_target: all-linear
+  gradient_checkpointing: true
+
+train:
+  run_name: deberta_bottleneck
+  output_dir: outputs
+  batch_size: 32       # paper
+  per_device_batch_size: 16
+  lr: 1.0e-5           # paper
+  warmup_steps: 100    # paper, then linear decay
+  epochs: 3            # paper: 10 (reduced for cloud cost; best checkpoint on val)
+  eval_every_steps: 2000
+  early_stopping_patience: 3
+  bf16: true

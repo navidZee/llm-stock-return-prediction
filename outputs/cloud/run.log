@@ -1,0 +1,360 @@
+== training deberta_bottleneck (configs/budget)
+train=91,765  val=5,000  device=cuda
+/opt/conda/lib/python3.11/site-packages/transformers/convert_slow_tokenizer.py:566: UserWarning: The sentencepiece tokenizer that you are converting to a fast tokenizer uses the byte fallback option which is not implemented in the fast tokenizers. In practice this means that the fast version of the tokenizer can produce unknown tokens whereas the sentencepiece version would have converted these unknown tokens into a sequence of byte tokens matching the original piece of text.
+  warnings.warn(
+tokens/instance: mean=54.7 max=512  truncated=0.00%
+trainable params: 1,769,472 || all params: 435,781,632 || trainable%: 0.4060
+optimizer steps: 5,736 (grad_accum=1, effective batch=32)
+step 50/5736  train_mse=84.969  lr=2.50e-05  19s
+step 100/5736  train_mse=74.516  lr=5.00e-05  36s
+step 150/5736  train_mse=76.476  lr=4.96e-05  53s
+step 200/5736  train_mse=75.427  lr=4.91e-05  70s
+step 250/5736  train_mse=69.312  lr=4.87e-05  86s
+step 300/5736  train_mse=86.264  lr=4.82e-05  103s
+step 350/5736  train_mse=85.751  lr=4.78e-05  121s
+step 400/5736  train_mse=79.089  lr=4.73e-05  137s
+step 450/5736  train_mse=75.762  lr=4.69e-05  155s
+step 500/5736  train_mse=73.345  lr=4.65e-05  172s
+step 550/5736  train_mse=79.588  lr=4.60e-05  191s
+step 600/5736  train_mse=79.708  lr=4.56e-05  208s
+step 650/5736  train_mse=72.035  lr=4.51e-05  225s
+step 700/5736  train_mse=81.803  lr=4.47e-05  243s
+step 750/5736  train_mse=77.832  lr=4.42e-05  261s
+step 800/5736  train_mse=78.304  lr=4.38e-05  278s
+step 850/5736  train_mse=83.393  lr=4.33e-05  295s
+step 900/5736  train_mse=78.907  lr=4.29e-05  312s
+step 950/5736  train_mse=79.509  lr=4.25e-05  330s
+step 1000/5736  train_mse=86.934  lr=4.20e-05  347s
+step 1050/5736  train_mse=65.563  lr=4.16e-05  365s
+step 1100/5736  train_mse=75.792  lr=4.11e-05  381s
+step 1150/5736  train_mse=82.685  lr=4.07e-05  401s
+step 1200/5736  train_mse=74.781  lr=4.02e-05  421s
+step 1250/5736  train_mse=86.904  lr=3.98e-05  438s
+step 1300/5736  train_mse=75.976  lr=3.94e-05  455s
+step 1350/5736  train_mse=72.297  lr=3.89e-05  471s
+step 1400/5736  train_mse=79.988  lr=3.85e-05  489s
+step 1450/5736  train_mse=71.894  lr=3.80e-05  507s
+step 1500/5736  train_mse=79.429  lr=3.76e-05  523s
+  eval step 1500: val_rmse=12.5679
+step 1550/5736  train_mse=70.252  lr=3.71e-05  549s
+step 1600/5736  train_mse=74.756  lr=3.67e-05  566s
+step 1650/5736  train_mse=72.757  lr=3.62e-05  582s
+step 1700/5736  train_mse=77.628  lr=3.58e-05  600s
+step 1750/5736  train_mse=69.411  lr=3.54e-05  617s
+step 1800/5736  train_mse=69.008  lr=3.49e-05  634s
+step 1850/5736  train_mse=78.761  lr=3.45e-05  653s
+step 1900/5736  train_mse=87.725  lr=3.40e-05  669s
+step 1950/5736  train_mse=79.562  lr=3.36e-05  687s
+step 2000/5736  train_mse=71.555  lr=3.31e-05  707s
+step 2050/5736  train_mse=72.214  lr=3.27e-05  725s
+step 2100/5736  train_mse=72.968  lr=3.23e-05  742s
+step 2150/5736  train_mse=82.057  lr=3.18e-05  761s
+step 2200/5736  train_mse=76.628  lr=3.14e-05  783s
+step 2250/5736  train_mse=75.399  lr=3.09e-05  800s
+step 2300/5736  train_mse=71.918  lr=3.05e-05  819s
+step 2350/5736  train_mse=63.938  lr=3.00e-05  837s
+step 2400/5736  train_mse=99.753  lr=2.96e-05  857s
+step 2450/5736  train_mse=66.733  lr=2.92e-05  874s
+step 2500/5736  train_mse=69.384  lr=2.87e-05  891s
+step 2550/5736  train_mse=73.138  lr=2.83e-05  909s
+step 2600/5736  train_mse=84.257  lr=2.78e-05  925s
+step 2650/5736  train_mse=80.435  lr=2.74e-05  946s
+step 2700/5736  train_mse=83.829  lr=2.69e-05  964s
+step 2750/5736  train_mse=78.448  lr=2.65e-05  984s
+step 2800/5736  train_mse=69.456  lr=2.60e-05  1001s
+step 2850/5736  train_mse=81.114  lr=2.56e-05  1018s
+step 2900/5736  train_mse=81.944  lr=2.52e-05  1036s
+step 2950/5736  train_mse=76.989  lr=2.47e-05  1053s
+step 3000/5736  train_mse=76.856  lr=2.43e-05  1071s
+  eval step 3000: val_rmse=12.6831
+step 3050/5736  train_mse=72.384  lr=2.38e-05  1098s
+step 3100/5736  train_mse=82.317  lr=2.34e-05  1116s
+step 3150/5736  train_mse=87.274  lr=2.29e-05  1136s
+step 3200/5736  train_mse=69.506  lr=2.25e-05  1154s
+step 3250/5736  train_mse=72.533  lr=2.21e-05  1171s
+step 3300/5736  train_mse=71.831  lr=2.16e-05  1191s
+step 3350/5736  train_mse=66.171  lr=2.12e-05  1211s
+step 3400/5736  train_mse=78.543  lr=2.07e-05  1228s
+step 3450/5736  train_mse=75.580  lr=2.03e-05  1248s
+step 3500/5736  train_mse=79.105  lr=1.98e-05  1269s
+step 3550/5736  train_mse=87.157  lr=1.94e-05  1286s
+step 3600/5736  train_mse=77.150  lr=1.89e-05  1306s
+step 3650/5736  train_mse=87.419  lr=1.85e-05  1325s
+step 3700/5736  train_mse=79.580  lr=1.81e-05  1344s
+step 3750/5736  train_mse=65.450  lr=1.76e-05  1362s
+step 3800/5736  train_mse=72.871  lr=1.72e-05  1382s
+step 3850/5736  train_mse=84.416  lr=1.67e-05  1399s
+step 3900/5736  train_mse=105.513  lr=1.63e-05  1417s
+step 3950/5736  train_mse=73.421  lr=1.58e-05  1435s
+step 4000/5736  train_mse=70.232  lr=1.54e-05  1455s
+step 4050/5736  train_mse=73.997  lr=1.50e-05  1473s
+step 4100/5736  train_mse=82.150  lr=1.45e-05  1491s
+step 4150/5736  train_mse=80.798  lr=1.41e-05  1512s
+step 4200/5736  train_mse=76.226  lr=1.36e-05  1531s
+step 4250/5736  train_mse=77.488  lr=1.32e-05  1549s
+step 4300/5736  train_mse=76.819  lr=1.27e-05  1567s
+step 4350/5736  train_mse=71.356  lr=1.23e-05  1586s
+step 4400/5736  train_mse=71.688  lr=1.19e-05  1606s
+step 4450/5736  train_mse=80.295  lr=1.14e-05  1624s
+step 4500/5736  train_mse=74.789  lr=1.10e-05  1642s
+  eval step 4500: val_rmse=12.6573
+step 4550/5736  train_mse=73.629  lr=1.05e-05  1674s
+step 4600/5736  train_mse=80.606  lr=1.01e-05  1695s
+step 4650/5736  train_mse=74.104  lr=9.63e-06  1713s
+step 4700/5736  train_mse=74.236  lr=9.19e-06  1730s
+step 4750/5736  train_mse=78.263  lr=8.75e-06  1751s
+step 4800/5736  train_mse=71.674  lr=8.30e-06  1771s
+step 4850/5736  train_mse=74.529  lr=7.86e-06  1791s
+step 4900/5736  train_mse=74.628  lr=7.42e-06  1809s
+step 4950/5736  train_mse=80.237  lr=6.97e-06  1827s
+step 5000/5736  train_mse=70.756  lr=6.53e-06  1847s
+step 5050/5736  train_mse=68.561  lr=6.09e-06  1864s
+step 5100/5736  train_mse=78.079  lr=5.64e-06  1882s
+step 5150/5736  train_mse=72.582  lr=5.20e-06  1902s
+step 5200/5736  train_mse=78.804  lr=4.76e-06  1921s
+step 5250/5736  train_mse=80.418  lr=4.31e-06  1942s
+step 5300/5736  train_mse=73.582  lr=3.87e-06  1960s
+step 5350/5736  train_mse=74.724  lr=3.42e-06  1979s
+step 5400/5736  train_mse=75.474  lr=2.98e-06  1997s
+step 5450/5736  train_mse=70.104  lr=2.54e-06  2019s
+step 5500/5736  train_mse=79.105  lr=2.09e-06  2037s
+step 5550/5736  train_mse=83.551  lr=1.65e-06  2059s
+step 5600/5736  train_mse=78.914  lr=1.21e-06  2079s
+step 5650/5736  train_mse=73.787  lr=7.63e-07  2098s
+step 5700/5736  train_mse=74.133  lr=3.19e-07  2116s
+  eval step 5736: val_rmse=12.6793
+Early stopping.
+Best val RMSE 12.5679; checkpoints in outputs/deberta_bottleneck
+/opt/conda/lib/python3.11/site-packages/transformers/convert_slow_tokenizer.py:566: UserWarning: The sentencepiece tokenizer that you are converting to a fast tokenizer uses the byte fallback option which is not implemented in the fast tokenizers. In practice this means that the fast version of the tokenizer can produce unknown tokens whereas the sentencepiece version would have converted these unknown tokens into a sequence of byte tokens matching the original piece of text.
+  warnings.warn(
+  predict test: batch 0/240
+  predict test: batch 200/240
+Wrote outputs/predictions/deberta_bottleneck_test.parquet (15,358 rows, RMSE=12.0553)
+== training deberta_aggregated (configs/budget)
+train=91,765  val=5,000  device=cuda
+/opt/conda/lib/python3.11/site-packages/transformers/convert_slow_tokenizer.py:566: UserWarning: The sentencepiece tokenizer that you are converting to a fast tokenizer uses the byte fallback option which is not implemented in the fast tokenizers. In practice this means that the fast version of the tokenizer can produce unknown tokens whereas the sentencepiece version would have converted these unknown tokens into a sequence of byte tokens matching the original piece of text.
+  warnings.warn(
+tokens/instance: mean=53.7 max=512  truncated=0.00%
+trainable params: 1,769,472 || all params: 435,781,632 || trainable%: 0.4060
+optimizer steps: 5,736 (grad_accum=1, effective batch=32)
+step 50/5736  train_mse=84.694  lr=2.50e-05  19s
+step 100/5736  train_mse=74.335  lr=5.00e-05  35s
+step 150/5736  train_mse=76.381  lr=4.96e-05  52s
+step 200/5736  train_mse=75.379  lr=4.91e-05  69s
+step 250/5736  train_mse=69.265  lr=4.87e-05  87s
+step 300/5736  train_mse=86.299  lr=4.82e-05  104s
+step 350/5736  train_mse=85.957  lr=4.78e-05  122s
+step 400/5736  train_mse=79.100  lr=4.73e-05  139s
+step 450/5736  train_mse=75.758  lr=4.69e-05  158s
+step 500/5736  train_mse=73.154  lr=4.65e-05  175s
+step 550/5736  train_mse=79.635  lr=4.60e-05  193s
+step 600/5736  train_mse=79.779  lr=4.56e-05  210s
+step 650/5736  train_mse=71.766  lr=4.51e-05  227s
+step 700/5736  train_mse=81.792  lr=4.47e-05  245s
+step 750/5736  train_mse=77.847  lr=4.42e-05  263s
+step 800/5736  train_mse=78.112  lr=4.38e-05  281s
+step 850/5736  train_mse=83.224  lr=4.33e-05  297s
+step 900/5736  train_mse=78.809  lr=4.29e-05  314s
+step 950/5736  train_mse=79.405  lr=4.25e-05  332s
+step 1000/5736  train_mse=86.628  lr=4.20e-05  351s
+step 1050/5736  train_mse=65.523  lr=4.16e-05  368s
+step 1100/5736  train_mse=75.739  lr=4.11e-05  385s
+step 1150/5736  train_mse=82.517  lr=4.07e-05  405s
+step 1200/5736  train_mse=74.856  lr=4.02e-05  425s
+step 1250/5736  train_mse=86.730  lr=3.98e-05  442s
+step 1300/5736  train_mse=75.787  lr=3.94e-05  458s
+step 1350/5736  train_mse=72.361  lr=3.89e-05  474s
+step 1400/5736  train_mse=79.939  lr=3.85e-05  492s
+step 1450/5736  train_mse=71.577  lr=3.80e-05  509s
+step 1500/5736  train_mse=79.294  lr=3.76e-05  526s
+  eval step 1500: val_rmse=12.5864
+step 1550/5736  train_mse=69.914  lr=3.71e-05  551s
+step 1600/5736  train_mse=74.530  lr=3.67e-05  567s
+step 1650/5736  train_mse=72.632  lr=3.62e-05  583s
+step 1700/5736  train_mse=77.459  lr=3.58e-05  600s
+step 1750/5736  train_mse=68.897  lr=3.54e-05  616s
+step 1800/5736  train_mse=69.003  lr=3.49e-05  633s
+step 1850/5736  train_mse=78.727  lr=3.45e-05  652s
+step 1900/5736  train_mse=87.555  lr=3.40e-05  668s
+step 1950/5736  train_mse=79.453  lr=3.36e-05  686s
+step 2000/5736  train_mse=71.495  lr=3.31e-05  705s
+step 2050/5736  train_mse=71.974  lr=3.27e-05  724s
+step 2100/5736  train_mse=72.908  lr=3.23e-05  740s
+step 2150/5736  train_mse=81.680  lr=3.18e-05  760s
+step 2200/5736  train_mse=76.460  lr=3.14e-05  782s
+step 2250/5736  train_mse=75.513  lr=3.09e-05  800s
+step 2300/5736  train_mse=71.690  lr=3.05e-05  819s
+step 2350/5736  train_mse=63.777  lr=3.00e-05  838s
+step 2400/5736  train_mse=99.670  lr=2.96e-05  858s
+step 2450/5736  train_mse=66.401  lr=2.92e-05  875s
+step 2500/5736  train_mse=69.217  lr=2.87e-05  893s
+step 2550/5736  train_mse=73.264  lr=2.83e-05  911s
+step 2600/5736  train_mse=83.943  lr=2.78e-05  928s
+step 2650/5736  train_mse=80.069  lr=2.74e-05  949s
+step 2700/5736  train_mse=83.620  lr=2.69e-05  967s
+step 2750/5736  train_mse=78.192  lr=2.65e-05  987s
+step 2800/5736  train_mse=68.982  lr=2.60e-05  1004s
+step 2850/5736  train_mse=80.802  lr=2.56e-05  1022s
+step 2900/5736  train_mse=81.676  lr=2.52e-05  1040s
+step 2950/5736  train_mse=76.850  lr=2.47e-05  1057s
+step 3000/5736  train_mse=76.368  lr=2.43e-05  1075s
+  eval step 3000: val_rmse=12.7148
+step 3050/5736  train_mse=71.798  lr=2.38e-05  1102s
+step 3100/5736  train_mse=81.984  lr=2.34e-05  1119s
+step 3150/5736  train_mse=86.243  lr=2.29e-05  1137s
+step 3200/5736  train_mse=69.351  lr=2.25e-05  1155s
+step 3250/5736  train_mse=72.353  lr=2.21e-05  1172s
+step 3300/5736  train_mse=71.480  lr=2.16e-05  1192s
+step 3350/5736  train_mse=65.847  lr=2.12e-05  1212s
+step 3400/5736  train_mse=78.011  lr=2.07e-05  1228s
+step 3450/5736  train_mse=75.084  lr=2.03e-05  1248s
+step 3500/5736  train_mse=78.872  lr=1.98e-05  1267s
+step 3550/5736  train_mse=86.752  lr=1.94e-05  1284s
+step 3600/5736  train_mse=76.679  lr=1.89e-05  1302s
+step 3650/5736  train_mse=87.173  lr=1.85e-05  1318s
+step 3700/5736  train_mse=79.085  lr=1.81e-05  1336s
+step 3750/5736  train_mse=65.030  lr=1.76e-05  1353s
+step 3800/5736  train_mse=72.400  lr=1.72e-05  1372s
+step 3850/5736  train_mse=83.948  lr=1.67e-05  1389s
+step 3900/5736  train_mse=105.296  lr=1.63e-05  1406s
+step 3950/5736  train_mse=72.935  lr=1.58e-05  1423s
+step 4000/5736  train_mse=69.770  lr=1.54e-05  1442s
+step 4050/5736  train_mse=73.466  lr=1.50e-05  1460s
+step 4100/5736  train_mse=81.645  lr=1.45e-05  1477s
+step 4150/5736  train_mse=80.212  lr=1.41e-05  1496s
+step 4200/5736  train_mse=76.165  lr=1.36e-05  1514s
+step 4250/5736  train_mse=76.483  lr=1.32e-05  1532s
+step 4300/5736  train_mse=76.342  lr=1.27e-05  1549s
+step 4350/5736  train_mse=70.627  lr=1.23e-05  1566s
+step 4400/5736  train_mse=70.647  lr=1.19e-05  1585s
+step 4450/5736  train_mse=79.448  lr=1.14e-05  1602s
+step 4500/5736  train_mse=74.380  lr=1.10e-05  1619s
+  eval step 4500: val_rmse=12.7619
+step 4550/5736  train_mse=72.887  lr=1.05e-05  1649s
+step 4600/5736  train_mse=79.901  lr=1.01e-05  1669s
+step 4650/5736  train_mse=73.414  lr=9.63e-06  1686s
+step 4700/5736  train_mse=73.060  lr=9.19e-06  1703s
+step 4750/5736  train_mse=77.519  lr=8.75e-06  1723s
+step 4800/5736  train_mse=70.748  lr=8.30e-06  1742s
+step 4850/5736  train_mse=73.932  lr=7.86e-06  1761s
+step 4900/5736  train_mse=74.580  lr=7.42e-06  1779s
+step 4950/5736  train_mse=79.333  lr=6.97e-06  1796s
+step 5000/5736  train_mse=70.260  lr=6.53e-06  1814s
+step 5050/5736  train_mse=67.880  lr=6.09e-06  1831s
+step 5100/5736  train_mse=77.768  lr=5.64e-06  1849s
+step 5150/5736  train_mse=72.053  lr=5.20e-06  1868s
+step 5200/5736  train_mse=78.212  lr=4.76e-06  1887s
+step 5250/5736  train_mse=79.774  lr=4.31e-06  1906s
+step 5300/5736  train_mse=72.779  lr=3.87e-06  1923s
+step 5350/5736  train_mse=73.892  lr=3.42e-06  1940s
+step 5400/5736  train_mse=74.675  lr=2.98e-06  1957s
+step 5450/5736  train_mse=69.718  lr=2.54e-06  1976s
+step 5500/5736  train_mse=78.701  lr=2.09e-06  1993s
+step 5550/5736  train_mse=83.473  lr=1.65e-06  2014s
+step 5600/5736  train_mse=78.130  lr=1.21e-06  2033s
+step 5650/5736  train_mse=73.434  lr=7.63e-07  2051s
+step 5700/5736  train_mse=73.811  lr=3.19e-07  2068s
+  eval step 5736: val_rmse=12.7936
+Early stopping.
+Best val RMSE 12.5864; checkpoints in outputs/deberta_aggregated
+/opt/conda/lib/python3.11/site-packages/transformers/convert_slow_tokenizer.py:566: UserWarning: The sentencepiece tokenizer that you are converting to a fast tokenizer uses the byte fallback option which is not implemented in the fast tokenizers. In practice this means that the fast version of the tokenizer can produce unknown tokens whereas the sentencepiece version would have converted these unknown tokens into a sequence of byte tokens matching the original piece of text.
+  warnings.warn(
+  predict test: batch 0/240
+  predict test: batch 200/240
+Wrote outputs/predictions/deberta_aggregated_test.parquet (15,358 rows, RMSE=12.0580)
+== training mistral_bottleneck (configs/budget)
+train=50,000  val=3,000  device=cuda
+tokens/instance: mean=77.4 max=512  truncated=0.11%
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:10<00:10, 10.48s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:15<00:00,  7.09s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:15<00:00,  7.60s/it]
+trainable params: 10,485,760 || all params: 7,121,145,856 || trainable%: 0.1472
+optimizer steps: 1,563 (grad_accum=2, effective batch=32)
+step 50/1563  train_mse=75.342  lr=5.00e-05  90s
+step 100/1563  train_mse=81.319  lr=1.00e-04  185s
+step 150/1563  train_mse=76.666  lr=9.66e-05  272s
+step 200/1563  train_mse=86.665  lr=9.32e-05  351s
+step 250/1563  train_mse=79.676  lr=8.97e-05  453s
+step 300/1563  train_mse=79.569  lr=8.63e-05  537s
+step 350/1563  train_mse=65.061  lr=8.29e-05  619s
+step 400/1563  train_mse=69.858  lr=7.95e-05  710s
+step 450/1563  train_mse=70.414  lr=7.61e-05  797s
+step 500/1563  train_mse=77.928  lr=7.27e-05  899s
+  eval step 500: val_rmse=11.4294
+step 550/1563  train_mse=72.387  lr=6.92e-05  1044s
+step 600/1563  train_mse=71.804  lr=6.58e-05  1124s
+step 650/1563  train_mse=86.934  lr=6.24e-05  1221s
+step 700/1563  train_mse=79.258  lr=5.90e-05  1309s
+step 750/1563  train_mse=70.811  lr=5.56e-05  1412s
+step 800/1563  train_mse=87.632  lr=5.22e-05  1501s
+step 850/1563  train_mse=77.252  lr=4.87e-05  1591s
+step 900/1563  train_mse=84.908  lr=4.53e-05  1685s
+step 950/1563  train_mse=71.729  lr=4.19e-05  1773s
+step 1000/1563  train_mse=72.631  lr=3.85e-05  1857s
+  eval step 1000: val_rmse=11.5185
+step 1050/1563  train_mse=82.786  lr=3.51e-05  1991s
+step 1100/1563  train_mse=79.615  lr=3.16e-05  2079s
+step 1150/1563  train_mse=78.507  lr=2.82e-05  2185s
+step 1200/1563  train_mse=81.063  lr=2.48e-05  2266s
+step 1250/1563  train_mse=69.639  lr=2.14e-05  2350s
+step 1300/1563  train_mse=69.403  lr=1.80e-05  2433s
+step 1350/1563  train_mse=83.102  lr=1.46e-05  2515s
+step 1400/1563  train_mse=73.555  lr=1.11e-05  2594s
+step 1450/1563  train_mse=71.888  lr=7.72e-06  2679s
+step 1500/1563  train_mse=74.813  lr=4.31e-06  2763s
+  eval step 1500: val_rmse=11.7268
+step 1550/1563  train_mse=80.595  lr=8.89e-07  2907s
+  eval step 1563: val_rmse=11.7176
+Early stopping.
+Best val RMSE 11.4294; checkpoints in outputs/mistral_bottleneck
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:10<00:10, 10.40s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  6.98s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  7.50s/it]
+  predict test: batch 0/480
+  predict test: batch 200/480
+  predict test: batch 400/480
+Wrote outputs/predictions/mistral_bottleneck_test.parquet (15,358 rows, RMSE=12.1253)
+== training mistral_aggregated (configs/budget)
+train=50,000  val=3,000  device=cuda
+tokens/instance: mean=77.4 max=512  truncated=0.11%
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:10<00:10, 10.16s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  6.78s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:14<00:00,  7.29s/it]
+trainable params: 10,485,760 || all params: 7,121,145,856 || trainable%: 0.1472
+optimizer steps: 1,563 (grad_accum=2, effective batch=32)
+step 50/1563  train_mse=70.572  lr=5.00e-05  90s
+step 100/1563  train_mse=77.095  lr=1.00e-04  183s
+step 150/1563  train_mse=74.137  lr=9.66e-05  269s
+step 200/1563  train_mse=81.514  lr=9.32e-05  347s
+step 250/1563  train_mse=78.079  lr=8.97e-05  447s
+step 300/1563  train_mse=80.519  lr=8.63e-05  529s
+step 350/1563  train_mse=63.981  lr=8.29e-05  610s
+step 400/1563  train_mse=69.960  lr=7.95e-05  700s
+step 450/1563  train_mse=70.359  lr=7.61e-05  787s
+step 500/1563  train_mse=77.587  lr=7.27e-05  889s
+  eval step 500: val_rmse=11.5348
+step 550/1563  train_mse=71.862  lr=6.92e-05  1032s
+step 600/1563  train_mse=71.057  lr=6.58e-05  1110s
+step 650/1563  train_mse=86.570  lr=6.24e-05  1205s
+step 700/1563  train_mse=79.267  lr=5.90e-05  1293s
+step 750/1563  train_mse=70.979  lr=5.56e-05  1396s
+step 800/1563  train_mse=86.561  lr=5.22e-05  1484s
+step 850/1563  train_mse=76.688  lr=4.87e-05  1573s
+step 900/1563  train_mse=84.552  lr=4.53e-05  1667s
+step 950/1563  train_mse=72.027  lr=4.19e-05  1756s
+step 1000/1563  train_mse=72.867  lr=3.85e-05  1840s
+  eval step 1000: val_rmse=11.5182
+step 1050/1563  train_mse=81.989  lr=3.51e-05  1974s
+step 1100/1563  train_mse=79.588  lr=3.16e-05  2060s
+step 1150/1563  train_mse=78.187  lr=2.82e-05  2166s
+step 1200/1563  train_mse=80.517  lr=2.48e-05  2246s
+step 1250/1563  train_mse=69.779  lr=2.14e-05  2330s
+step 1300/1563  train_mse=68.744  lr=1.80e-05  2412s
+step 1350/1563  train_mse=82.275  lr=1.46e-05  2492s
+step 1400/1563  train_mse=73.341  lr=1.11e-05  2570s
+step 1450/1563  train_mse=71.962  lr=7.72e-06  2655s
+step 1500/1563  train_mse=74.752  lr=4.31e-06  2738s
+  eval step 1500: val_rmse=11.6878
+step 1550/1563  train_mse=80.018  lr=8.89e-07  2882s
+  eval step 1563: val_rmse=11.6815
+Best val RMSE 11.5182; checkpoints in outputs/mistral_aggregated
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:10<00:10, 10.53s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:15<00:00,  7.14s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:15<00:00,  7.64s/it]
+  predict test: batch 0/480
+  predict test: batch 200/480
+  predict test: batch 400/480
+Wrote outputs/predictions/mistral_aggregated_test.parquet (15,358 rows, RMSE=12.1867)
+Done. Copy outputs/predictions/ back and run: newsret evaluate --config configs/data.yaml
