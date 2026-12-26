@@ -28,6 +28,31 @@ def load_tokenizer(name: str, arch: str, trust_remote_code: bool = False) -> Pre
     return tok
 
 
+PROMPT_PREFIX = "Stock news headlines from the past week:\n"
+PROMPT_SUFFIX = "\nNext month stock return direction (Up or Down):"
+
+
+def resolve_up_down_token_ids(tok: PreTrainedTokenizerBase) -> tuple[int, int]:
+    def _pick(candidates: list[str]) -> int:
+        for c in candidates:
+            ids = tok.encode(c, add_special_tokens=False)
+            if len(ids) == 1:
+                return ids[0]
+        return tok.encode(candidates[0], add_special_tokens=False)[-1]
+
+    return _pick([" Up", "Up", " up", "up"]), _pick([" Down", "Down", " down", "down"])
+
+
+def encode_prompt(tok: PreTrainedTokenizerBase, text: str, max_length: int) -> list[int]:
+    prefix_ids = tok.encode(PROMPT_PREFIX, add_special_tokens=True)
+    suffix_ids = tok.encode(PROMPT_SUFFIX, add_special_tokens=False)
+    budget = max(1, max_length - len(prefix_ids) - len(suffix_ids))
+    body_ids = tok.encode(text, add_special_tokens=False)
+    if len(body_ids) > budget:
+        body_ids = body_ids[-budget:]  # keep newest headlines
+    return prefix_ids + body_ids + suffix_ids
+
+
 def encode(tok: PreTrainedTokenizerBase, text: str, arch: str, pooling: str, max_length: int) -> list[int]:
     if arch == "encoder" and pooling == "bottleneck":
         ids = tok(text, truncation=True, max_length=max_length - 1)["input_ids"]
@@ -100,11 +125,16 @@ class LengthGroupedSampler(torch.utils.data.Sampler):
 
 
 class DateGroupedSampler(torch.utils.data.Sampler):
-    """Group mini-batches by date so cross-sectional ranking / IC loss operates on same-date stocks."""
+    """Group mini-batches by date so cross-sectional ranking / IC loss operates on same-date stocks.
 
-    def __init__(self, dates: list, batch_size: int, seed: int = 0):
+    When ``lengths`` is supplied, items inside each date are sorted by length before slicing into
+    mini-batches to minimize padding and avoid OOM on long sequences.
+    """
+
+    def __init__(self, dates: list, batch_size: int, seed: int = 0, lengths: list[int] | None = None):
         self.batch_size = batch_size
         self.seed = seed
+        self.lengths = lengths
         self.epoch = 0
         self.groups: list[list[int]] = []
         by_date: dict = {}
@@ -123,6 +153,8 @@ class DateGroupedSampler(torch.utils.data.Sampler):
         for g in self.groups:
             items = list(g)
             rng.shuffle(items)
+            if self.lengths is not None:
+                items.sort(key=lambda j: -self.lengths[j])
             for i in range(0, len(items), self.batch_size):
                 batches.append(items[i:i + self.batch_size])
         rng.shuffle(batches)

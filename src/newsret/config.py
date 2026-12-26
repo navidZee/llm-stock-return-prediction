@@ -57,6 +57,7 @@ class ModelConfig:
     freeze_backbone: bool = False
     use_dora: bool = False
     head_dropout: float = 0.0
+    head_type: str = "linear"  # "linear" | "prompt_logit"
 
 
 @dataclass

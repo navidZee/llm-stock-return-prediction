@@ -45,7 +45,7 @@ def _dtype(use_bf16: bool) -> torch.dtype:
     return torch.bfloat16 if use_bf16 and torch.cuda.is_available() else torch.float32
 
 
-def _load_backbone(cfg: ModelConfig, use_bf16: bool):
+def _backbone_kwargs(cfg: ModelConfig, use_bf16: bool) -> dict:
     kwargs = {"dtype": _dtype(use_bf16), "trust_remote_code": cfg.trust_remote_code}
     if cfg.load_in_4bit:
         # QLoRA: frozen base weights in 4-bit NF4, LoRA adapters trained in higher precision
@@ -54,39 +54,72 @@ def _load_backbone(cfg: ModelConfig, use_bf16: bool):
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
             bnb_4bit_compute_dtype=_dtype(use_bf16))
         kwargs["device_map"] = {"": 0}
-    return AutoModel.from_pretrained(cfg.name, **kwargs)
+    return kwargs
+
+
+def _load_backbone(cfg: ModelConfig, use_bf16: bool):
+    return AutoModel.from_pretrained(cfg.name, **_backbone_kwargs(cfg, use_bf16))
 
 
 def build_model(cfg: ModelConfig, use_bf16: bool = True) -> NewsReturnModel:
-    backbone = _load_backbone(cfg, use_bf16)
+    init_weight: torch.Tensor | None = None
+    init_bias: float = 0.0
+    if cfg.head_type == "prompt_logit":
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        from newsret.models.tokenization import resolve_up_down_token_ids
+
+        tok = AutoTokenizer.from_pretrained(cfg.name, trust_remote_code=cfg.trust_remote_code)
+        up_id, dn_id = resolve_up_down_token_ids(tok)
+        print(f"prompt_logit init {cfg.name}: up_id={up_id} ({tok.decode([up_id])!r}) "
+              f"dn_id={dn_id} ({tok.decode([dn_id])!r})", flush=True)
+        lm = AutoModelForCausalLM.from_pretrained(cfg.name, **_backbone_kwargs(cfg, use_bf16))
+        lm_head = lm.get_output_embeddings()
+        w = lm_head.weight.detach()
+        init_weight = (w[up_id].float() - w[dn_id].float()).clone().cpu()
+        if lm_head.bias is not None:
+            b = lm_head.bias.detach()
+            init_bias = float((b[up_id].float() - b[dn_id].float()).item())
+        backbone = lm.model
+        del lm, lm_head
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    else:
+        backbone = _load_backbone(cfg, use_bf16)
+
     if hasattr(backbone.config, "use_cache"):
         backbone.config.use_cache = False
     if cfg.freeze_backbone:
         for p in backbone.parameters():
             p.requires_grad = False
-        return NewsReturnModel(backbone, backbone.config.hidden_size, cfg.pooling,
-                               head_dropout=cfg.head_dropout, freeze_backbone=True)
+        model = NewsReturnModel(backbone, backbone.config.hidden_size, cfg.pooling,
+                                head_dropout=cfg.head_dropout, freeze_backbone=True)
+    else:
+        from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 
-    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+        if cfg.load_in_4bit:
+            backbone = prepare_model_for_kbit_training(
+                backbone, use_gradient_checkpointing=cfg.gradient_checkpointing,
+                gradient_checkpointing_kwargs={"use_reentrant": False})
+        elif cfg.gradient_checkpointing:
+            backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+            backbone.enable_input_require_grads()
+        lora_kwargs = dict(r=cfg.lora_r, lora_alpha=cfg.lora_alpha, lora_dropout=cfg.lora_dropout,
+                           target_modules=cfg.lora_target, bias="none")
+        if cfg.use_dora:
+            lora_kwargs["use_dora"] = True
+        backbone = get_peft_model(backbone, LoraConfig(**lora_kwargs))
+        # keep trainable LoRA weights in fp32 for stable optimisation; compute runs under autocast
+        for p in backbone.parameters():
+            if p.requires_grad:
+                p.data = p.data.float()
+        model = NewsReturnModel(backbone, backbone.config.hidden_size, cfg.pooling,
+                                head_dropout=cfg.head_dropout, freeze_backbone=False)
 
-    if cfg.load_in_4bit:
-        backbone = prepare_model_for_kbit_training(
-            backbone, use_gradient_checkpointing=cfg.gradient_checkpointing,
-            gradient_checkpointing_kwargs={"use_reentrant": False})
-    elif cfg.gradient_checkpointing:
-        backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
-        backbone.enable_input_require_grads()
-    lora_kwargs = dict(r=cfg.lora_r, lora_alpha=cfg.lora_alpha, lora_dropout=cfg.lora_dropout,
-                       target_modules=cfg.lora_target, bias="none")
-    if cfg.use_dora:
-        lora_kwargs["use_dora"] = True
-    backbone = get_peft_model(backbone, LoraConfig(**lora_kwargs))
-    # keep trainable LoRA weights in fp32 for stable optimisation; compute runs under autocast
-    for p in backbone.parameters():
-        if p.requires_grad:
-            p.data = p.data.float()
-    return NewsReturnModel(backbone, backbone.config.hidden_size, cfg.pooling,
-                           head_dropout=cfg.head_dropout, freeze_backbone=False)
+    if init_weight is not None:
+        with torch.no_grad():
+            model.head.weight.copy_(init_weight.unsqueeze(0))
+            model.head.bias.fill_(init_bias)
+    return model
 
 
 def save_model(model: NewsReturnModel, cfg: ModelConfig, out_dir: str | Path) -> None:

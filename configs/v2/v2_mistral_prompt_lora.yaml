@@ -1,0 +1,37 @@
+# V2 prompt-based LoRA: starts directly from V0_Mistral_ZeroShot's logit(" Up") - logit(" Down") head,
+# then gently adapts with tiny LR, length-sorted date-grouped batches, and scale-invariant IC loss.
+data_config: ../data.yaml
+
+model:
+  name: mistralai/Mistral-7B-v0.1
+  arch: decoder
+  pooling: bottleneck
+  head_type: prompt_logit
+  max_length: 512
+  lora_r: 4
+  lora_alpha: 8
+  lora_dropout: 0.05
+  lora_target: all-linear
+  gradient_checkpointing: true
+  load_in_4bit: true
+
+train:
+  run_name: v2_mistral_prompt_lora
+  output_dir: outputs
+  batch_size: 32
+  per_device_batch_size: 8
+  lr: 5.0e-6
+  head_lr: 1.0e-5
+  weight_decay: 0.01
+  warmup_steps: 50
+  lr_schedule: cosine
+  epochs: 1
+  max_train_samples: 50000
+  eval_every_steps: 300
+  max_eval_samples: 6000
+  early_stopping_patience: 4
+  target_mode: zscore
+  loss_type: ic
+  group_by_date: true
+  select_metric: val_rank_ic
+  num_workers: 4

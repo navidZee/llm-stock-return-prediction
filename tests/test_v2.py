@@ -37,3 +37,22 @@ def test_compute_loss_ic_prefers_same_order():
     bad = compute_loss(-y * 0.5, y, "mse_ic")
     assert good < bad
     assert compute_loss(y, y, "ic").item() < 1e-5
+
+
+def test_date_grouped_sampler_sorts_by_length():
+    from newsret.config import load_config
+
+    dates = ["2020-01-02"] * 8 + ["2020-01-09"] * 8
+    lengths = [10, 500, 20, 480, 30, 460, 40, 440, 15, 300, 25, 290, 35, 280, 45, 270]
+    sampler = DateGroupedSampler(dates, batch_size=4, seed=0, lengths=lengths)
+    idx = list(sampler)
+    assert sorted(idx) == list(range(16))
+    for i in range(0, 16, 4):
+        b = idx[i:i + 4]
+        assert len({dates[j] for j in b}) == 1
+        bl = [lengths[j] for j in b]
+        assert bl == sorted(bl, reverse=True)
+    cfg = load_config("configs/v2/v2_mistral_prompt_lora.yaml")
+    assert cfg.model.head_type == "prompt_logit"
+    assert cfg.train.loss_type == "ic"
+    assert cfg.train.per_device_batch_size == 8

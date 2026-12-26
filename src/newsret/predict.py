@@ -15,7 +15,7 @@ from newsret.config import RunConfig
 from newsret.data.build_dataset import load_split
 from newsret.eval.backtest import rebalance_dates
 from newsret.models.return_model import load_model
-from newsret.models.tokenization import Collator, EncodedDataset, encode, load_tokenizer
+from newsret.models.tokenization import Collator, EncodedDataset, encode, encode_prompt, load_tokenizer
 from newsret.train import autocast_ctx
 
 
@@ -34,7 +34,10 @@ def predict(cfg: RunConfig, ckpt_dir: str | Path, split: str = "test",
     df = load_split(cfg.data.processed_dir, split)
     if rebalance_only:
         df = df[pd.to_datetime(df["date"]).isin(rebalance_dates(df["date"]))].reset_index(drop=True)
-    ids = [encode(tok, t, m_cfg.arch, m_cfg.pooling, m_cfg.max_length) for t in df["text"].tolist()]
+    if m_cfg.head_type == "prompt_logit":
+        ids = [encode_prompt(tok, t, m_cfg.max_length) for t in df["text"].tolist()]
+    else:
+        ids = [encode(tok, t, m_cfg.arch, m_cfg.pooling, m_cfg.max_length) for t in df["text"].tolist()]
     order = np.argsort([len(x) for x in ids])
     loader = DataLoader(EncodedDataset([ids[i] for i in order]),
                         batch_size=batch_size or cfg.train.per_device_batch_size * 2,

@@ -15,28 +15,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from newsret.config import RunConfig
 from newsret.data.build_dataset import load_split
 from newsret.eval.backtest import rebalance_dates
+from newsret.models.tokenization import encode_prompt, resolve_up_down_token_ids
 from newsret.train import autocast_ctx
-
-PROMPT_PREFIX = "Stock news headlines from the past week:\n"
-PROMPT_SUFFIX = "\nNext month stock return direction (Up or Down):"
-
-
-def _token_id(tok, candidates: list[str]) -> int:
-    for c in candidates:
-        ids = tok.encode(c, add_special_tokens=False)
-        if len(ids) == 1:
-            return ids[0]
-    return tok.encode(candidates[0], add_special_tokens=False)[-1]
-
-
-def _encode_prompt(tok, text: str, max_length: int) -> list[int]:
-    prefix_ids = tok.encode(PROMPT_PREFIX, add_special_tokens=True)
-    suffix_ids = tok.encode(PROMPT_SUFFIX, add_special_tokens=False)
-    budget = max(1, max_length - len(prefix_ids) - len(suffix_ids))
-    body_ids = tok.encode(text, add_special_tokens=False)
-    if len(body_ids) > budget:
-        body_ids = body_ids[-budget:]  # keep newest headlines
-    return prefix_ids + body_ids + suffix_ids
 
 
 @torch.no_grad()
@@ -50,8 +30,7 @@ def zeroshot_predictions(cfg: RunConfig, split: str = "test", pred_dir: str | Pa
     tok.padding_side = "right"
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    up_id = _token_id(tok, [" Up", "Up", " up", "up"])
-    dn_id = _token_id(tok, [" Down", "Down", " down", "down"])
+    up_id, dn_id = resolve_up_down_token_ids(tok)
     print(f"V0 zero-shot {m_cfg.name}: up_id={up_id} ({tok.decode([up_id])!r}) "
           f"dn_id={dn_id} ({tok.decode([dn_id])!r})", flush=True)
 
@@ -70,7 +49,7 @@ def zeroshot_predictions(cfg: RunConfig, split: str = "test", pred_dir: str | Pa
     df = load_split(cfg.data.processed_dir, split)
     if rebalance_only:
         df = df[pd.to_datetime(df["date"]).isin(rebalance_dates(df["date"]))].reset_index(drop=True)
-    ids = [_encode_prompt(tok, t, m_cfg.max_length) for t in df["text"].tolist()]
+    ids = [encode_prompt(tok, t, m_cfg.max_length) for t in df["text"].tolist()]
     order = np.argsort([len(x) for x in ids])
     bs = batch_size or cfg.train.per_device_batch_size
     scores = np.empty(len(df), dtype=np.float64)

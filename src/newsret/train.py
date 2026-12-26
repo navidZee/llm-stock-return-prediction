@@ -23,7 +23,7 @@ from newsret.config import RunConfig
 from newsret.data.build_dataset import load_split
 from newsret.models.return_model import build_model, save_model
 from newsret.models.tokenization import (Collator, DateGroupedSampler, EncodedDataset,
-                                         LengthGroupedSampler, encode, load_tokenizer)
+                                         LengthGroupedSampler, encode, encode_prompt, load_tokenizer)
 
 
 def set_seed(seed: int) -> None:
@@ -35,7 +35,10 @@ def set_seed(seed: int) -> None:
 
 def encode_frame(df: pd.DataFrame, tok, cfg: RunConfig) -> tuple[list[list[int]], float]:
     m = cfg.model
-    ids = [encode(tok, t, m.arch, m.pooling, m.max_length) for t in df["text"].tolist()]
+    if m.head_type == "prompt_logit":
+        ids = [encode_prompt(tok, t, m.max_length) for t in df["text"].tolist()]
+    else:
+        ids = [encode(tok, t, m.arch, m.pooling, m.max_length) for t in df["text"].tolist()]
     truncated = float(np.mean([len(x) >= m.max_length for x in ids])) if ids else 0.0
     return ids, truncated
 
@@ -139,7 +142,7 @@ def train(cfg: RunConfig) -> Path:
     collate = Collator(tok.pad_token_id, m_cfg.arch, m_cfg.pooling, tok.mask_token_id)
     bs = t_cfg.per_device_batch_size
     grad_accum = max(1, t_cfg.batch_size // bs)
-    sampler = (DateGroupedSampler(train_df["date"].tolist(), bs, t_cfg.seed)
+    sampler = (DateGroupedSampler(train_df["date"].tolist(), bs, t_cfg.seed, lengths=lengths)
                if t_cfg.group_by_date else LengthGroupedSampler(lengths, bs, t_cfg.seed))
     train_loader = DataLoader(EncodedDataset(tr_ids, tr_targets.tolist()), batch_size=bs,
                               sampler=sampler, collate_fn=collate, num_workers=t_cfg.num_workers)
@@ -151,8 +154,9 @@ def train(cfg: RunConfig) -> Path:
     model = build_model(m_cfg, t_cfg.bf16)
     # 4-bit models are already placed on the GPU by device_map; only the head needs moving
     model.head.to(device) if m_cfg.load_in_4bit else model.to(device)
-    with torch.no_grad():
-        model.head.bias.fill_(float(tr_targets.mean()))
+    if m_cfg.head_type != "prompt_logit":
+        with torch.no_grad():
+            model.head.bias.fill_(float(tr_targets.mean()))
     if hasattr(model.backbone, "print_trainable_parameters"):
         model.backbone.print_trainable_parameters()
     else:
@@ -185,6 +189,20 @@ def train(cfg: RunConfig) -> Path:
 
     model.train()
     t0, running = time.time(), []
+    if m_cfg.head_type == "prompt_logit":
+        val_mse, val_ic = evaluate_val(model, val_loader, va_dates[val_order],
+                                       va_raw[val_order], device, t_cfg.bf16)
+        history.append({"step": 0, "epoch": 0, "val_mse": val_mse,
+                        "val_rmse": math.sqrt(val_mse), "val_rank_ic": val_ic,
+                        "elapsed_s": time.time() - t0})
+        print(f"  eval step 0 (V0 baseline): val_rmse={math.sqrt(val_mse):.4f}  val_rank_ic={val_ic:.4f}",
+              flush=True)
+        metric = val_ic if use_ic else -val_mse
+        if not math.isnan(metric):
+            best = val_ic if use_ic else val_mse
+            save_model(model, m_cfg, run_dir / "best")
+        pd.DataFrame(history).to_csv(run_dir / "history.csv", index=False)
+
     done = False
     epoch = 0
     while not done:
