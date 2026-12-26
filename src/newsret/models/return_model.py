@@ -100,7 +100,7 @@ def build_model(cfg: ModelConfig, use_bf16: bool = True) -> NewsReturnModel:
             backbone = prepare_model_for_kbit_training(
                 backbone, use_gradient_checkpointing=cfg.gradient_checkpointing,
                 gradient_checkpointing_kwargs={"use_reentrant": False})
-        elif cfg.gradient_checkpointing:
+        if cfg.gradient_checkpointing:
             backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
             backbone.enable_input_require_grads()
         lora_kwargs = dict(r=cfg.lora_r, lora_alpha=cfg.lora_alpha, lora_dropout=cfg.lora_dropout,

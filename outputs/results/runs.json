@@ -8,5 +8,6 @@
   "v0_mistral_probe",
   "v0_mistral_zeroshot",
   "v2_deberta_aggregated",
-  "v2_mistral_aggregated"
+  "v2_mistral_aggregated",
+  "v2_mistral_prompt_lora"
 ]

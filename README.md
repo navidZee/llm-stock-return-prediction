@@ -208,15 +208,21 @@ Evaluated identically across all 42 monthly test rebalances (`2017-01` → `2020
 | V1_Paper | DeBERTa_Bottleneck | 4.52 | 0.31 | −5.58 | −0.55 | −0.17 | −0.86 | 12.06 | −0.02 | −1.70 |
 | V1_Paper | Mistral_Aggregated | 1.64 | 0.18 | 6.40 | 0.51 | 0.31 | 0.32 | 12.19 | 0.02 | 1.67 |
 | V1_Paper | Mistral_Bottleneck | 1.60 | 0.19 | 2.63 | 0.30 | 0.03 | 0.01 | 12.13 | 0.00 | 0.39 |
-| **V2_Improved** | **V2_Deberta_Aggregated** | −0.93 | 0.08 | −3.92 | −0.29 | −0.13 | −0.55 | **12.05** | **0.02** | **1.72** |
+| **V2_Improved** | **V2_Deberta_Aggregated** | −0.93 | 0.08 | −3.92 | −0.29 | −0.13 | −0.55 | **12.05** | 0.02 | 1.72 |
 | V2_Improved | V2_Mistral_Aggregated *(step 500)* | 4.38 | 0.30 | 1.48 | 0.22 | −0.14 | −0.15 | 12.07 | 0.00 | 0.35 |
+| **V2_Improved** | **V2_Mistral_Prompt_Lora** *(step 400)* | **7.29** | **0.42** | **6.91** | **0.67** | **1.17** | **0.42** | 12.24 | **0.03** | **2.28** |
 
 Key findings:
 
-* **`V2_Deberta_Aggregated` strongly beat `V1_Deberta_Aggregated` across every metric:** LS Sharpe jumped from `−1.10` to `−0.29` (pre-2020: `−1.02` → `−0.13`), LO return improved from `−4.59%` to `−0.93%`, and Rank IC jumped from `0.00 (t = −0.04)` to **`+0.02 (t = +1.72)`** — the highest IC t-stat of all 10 models.
-* **`V0_Mistral_ZeroShot` (no fine-tuning at all, `logit("Up") - logit("Down")`) achieved the strongest portfolio results overall:** `+10.06%` LO, `+13.21%` LS (`1.21` Sharpe), **`1.19` pre-2020 LS Sharpe** (robust outside COVID), and **`0.94` net-of-cost Sharpe** after 15 bps turnover fees. On short headline-only data, fine-tuning erased part of Mistral-7B's pretrained financial reasoning compared to zero-shot prompting.
-* **`V2_Mistral_Aggregated` stopped early at step 500** (saved `/best` checkpoint preserved in `outputs/checkpoints/v2_mistral_aggregated/best/`); its LO return improved vs V1 (`1.64%` → `4.38%`) and RMSE dropped (`12.19` → `12.07`), though LS lagged V1 because it only completed 500 of 2,812 steps.
+* **`V2_Mistral_Prompt_Lora` (initializing LoRA from V0's pretrained `logit(" Up") - logit(" Down")` head + length-sorted date-grouped batches + IC loss) beat `V1_Paper` (`Mistral_Aggregated`) on every portfolio and ranking metric:**
+  * Long-Only return: `1.64%` → **`7.29%`** (`0.18` → **`0.42`** Sharpe)
+  * Long-Short return: `6.40%` → **`6.91%`** (`0.51` → **`0.67`** Sharpe; **15 bps net Sharpe `0.32` → `0.42`**)
+  * Pre-2020 Long-Short Sharpe: `0.31` → **`1.17`** (nearly **4× stronger** outside COVID!)
+  * **Mean Rank IC: `0.02 (t = 1.67)` → `0.03 (t = 2.28)`** — the **highest Rank IC and the ONLY statistically significant (`|t| ≥ 2`) model of all 11 tested!**
+* **`V2_Deberta_Aggregated` strongly beat `V1_Deberta_Aggregated` across every metric:** LS Sharpe jumped from `−1.10` to `−0.29` (pre-2020: `−1.02` → `−0.13`), LO return improved from `−4.59%` to `−0.93%`, and Rank IC jumped from `0.00 (t = −0.04)` to `+0.02 (t = +1.72)`.
+* **`V0_Mistral_ZeroShot` (no fine-tuning at all, `logit("Up") - logit("Down")`) achieved the highest Long-Short return/Sharpe (`+13.21%`, `1.21` Sharpe, `0.94` net of 15 bps)**, while `V2_Mistral_Prompt_Lora` achieved the highest overall **cross-sectional Rank IC (`0.03`, `t = 2.28`)** — demonstrating the classic trade-off between extreme-decile tail conviction (V0) and full cross-sectional ranking consistency (V2).
+* **Bug fixed during V2:** `prepare_model_for_kbit_training` in PEFT 0.22 silently left gradient checkpointing disabled on `MistralModel` (`gc: False`, 23.5 GB OOM — which also killed the earlier `v2_mistral_aggregated` at step 500). Explicitly calling `gradient_checkpointing_enable` in `src/newsret/models/return_model.py` dropped peak VRAM to **`8.4 GB`**.
 * **Side-by-side plots:** see `outputs/results/fig6_v0_v1_v2_comparison.png`.
-* **Saved checkpoints:** `outputs/checkpoints/{v0_mistral_probe,v2_deberta_aggregated,v2_mistral_aggregated}/best/` (all `< 41 MB` each).
+* **Saved checkpoints:** `outputs/checkpoints/{v0_mistral_probe,v2_deberta_aggregated,v2_mistral_aggregated,v2_mistral_prompt_lora}/best/` (all `< 41 MB` each).
 * **Tag `v1-reproduction`** preserves the exact faithful EMNLP 2024 reproduction commit on GitHub.
 

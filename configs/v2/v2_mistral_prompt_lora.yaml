@@ -27,8 +27,8 @@ train:
   lr_schedule: cosine
   epochs: 1
   max_train_samples: 50000
-  eval_every_steps: 300
-  max_eval_samples: 6000
+  eval_every_steps: 400
+  max_eval_samples: 4000
   early_stopping_patience: 4
   target_mode: zscore
   loss_type: ic

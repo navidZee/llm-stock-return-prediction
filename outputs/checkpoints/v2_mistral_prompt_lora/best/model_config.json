@@ -1,0 +1,17 @@
+{
+  "name": "mistralai/Mistral-7B-v0.1",
+  "arch": "decoder",
+  "pooling": "bottleneck",
+  "max_length": 512,
+  "lora_r": 4,
+  "lora_alpha": 8,
+  "lora_dropout": 0.05,
+  "lora_target": "all-linear",
+  "gradient_checkpointing": true,
+  "load_in_4bit": true,
+  "trust_remote_code": false,
+  "freeze_backbone": false,
+  "use_dora": false,
+  "head_dropout": 0.0,
+  "head_type": "prompt_logit"
+}

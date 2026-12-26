@@ -1,0 +1,47 @@
+train=50,000  val=4,000  device=cuda  target=zscore  loss=ic  select=val_rank_ic
+tokens/instance: mean=99.3 max=512  truncated=0.21%
+prompt_logit init mistralai/Mistral-7B-v0.1: up_id=4324 ('Up') dn_id=8560 ('Down')
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:06<00:06,  6.66s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:09<00:00,  4.47s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:09<00:00,  4.80s/it]
+/opt/conda/lib/python3.11/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/opt/conda/lib/python3.11/site-packages/peft/utils/other.py:215: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v1.2. Use `activation_checkpointing_kwargs` instead.
+  warnings.warn(
+trainable params: 10,485,760 || all params: 7,121,145,856 || trainable%: 0.1472
+optimizer steps: 1,563 (grad_accum=4, effective batch=32, sched=cosine, head_warmup=0)
+  eval step 0 (V0 baseline): val_rmse=1.7416  val_rank_ic=-0.0049
+step 50/1563  train_loss=1.0329  lr=5.00e-06  229s
+step 100/1563  train_loss=0.9786  lr=4.99e-06  386s
+step 150/1563  train_loss=0.9879  lr=4.95e-06  523s
+step 200/1563  train_loss=0.9444  lr=4.88e-06  660s
+step 250/1563  train_loss=0.9900  lr=4.79e-06  787s
+step 300/1563  train_loss=0.9765  lr=4.67e-06  938s
+step 350/1563  train_loss=1.0199  lr=4.53e-06  1075s
+step 400/1563  train_loss=0.9740  lr=4.37e-06  1214s
+  eval step 400: val_rmse=2.7253  val_rank_ic=-0.0025
+step 450/1563  train_loss=0.9569  lr=4.19e-06  1444s
+step 500/1563  train_loss=0.9663  lr=3.99e-06  1578s
+step 550/1563  train_loss=0.9477  lr=3.77e-06  1726s
+step 600/1563  train_loss=1.0104  lr=3.54e-06  1862s
+step 650/1563  train_loss=0.9677  lr=3.30e-06  1999s
+step 700/1563  train_loss=0.9951  lr=3.05e-06  2143s
+step 750/1563  train_loss=0.9306  lr=2.79e-06  2288s
+step 800/1563  train_loss=0.9669  lr=2.53e-06  2436s
+  eval step 800: val_rmse=2.1091  val_rank_ic=-0.0240
+step 850/1563  train_loss=0.9472  lr=2.27e-06  2672s
+step 900/1563  train_loss=0.9238  lr=2.02e-06  2815s
+step 950/1563  train_loss=0.8615  lr=1.77e-06  2965s
+step 1000/1563  train_loss=0.9796  lr=1.52e-06  3129s
+step 1050/1563  train_loss=0.9273  lr=1.29e-06  3263s
+step 1100/1563  train_loss=0.9697  lr=1.07e-06  3405s
+step 1150/1563  train_loss=0.9055  lr=8.64e-07  3558s
+step 1200/1563  train_loss=0.9513  lr=6.77e-07  3689s
+  eval step 1200: val_rmse=2.2645  val_rank_ic=-0.0252
+step 1250/1563  train_loss=0.9506  lr=5.10e-07  3924s
+step 1300/1563  train_loss=0.9503  lr=3.64e-07  4059s
+step 1350/1563  train_loss=0.9569  lr=2.41e-07  4207s
+step 1400/1563  train_loss=0.9418  lr=1.42e-07  4354s
+step 1450/1563  train_loss=0.9037  lr=6.85e-08  4504s
+step 1500/1563  train_loss=0.9013  lr=2.14e-08  4641s
+step 1550/1563  train_loss=0.8863  lr=9.11e-10  4782s
+  eval step 1563: val_rmse=2.3833  val_rank_ic=-0.0244
+Best val Rank IC -0.0025; checkpoints in outputs/v2_mistral_prompt_lora
